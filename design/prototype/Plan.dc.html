@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tagaza blueprint</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Archivo,system-ui,sans-serif;color:#1B1A2E;background:#F2EADB}
+.c{background:#FBF6EA;border:1.5px solid #1B1A2E;border-radius:2px;padding:20px}
+.k{font-size:12px;font-weight:600;color:#B02A14;text-transform:uppercase;letter-spacing:0.06em}
+h2{font-family:Archivo,'Arial Narrow',sans-serif;font-stretch:92%;font-weight:800;margin:6px 0 14px;font-size:22px;letter-spacing:-0.02em}
+p{margin:0;font-size:14px;line-height:1.65;color:#2C2A47}
+</style>
+</helmet>
+<div style="max-width:1180px;margin:0 auto;padding:48px 32px;display:flex;flex-direction:column;gap:44px;box-sizing:border-box">
+
+<header>
+  <div class="k">Banao Express · Shut up and take my money</div>
+  <h1 style="font-family:Archivo,'Arial Narrow',sans-serif;font-stretch:92%;font-weight:800;margin:8px 0 10px;font-size:40px;letter-spacing:-0.03em">Tagaza: the agent that chases what you are owed</h1>
+  <p style="max-width:760px;font-size:16px">An AI collections agent for shopkeepers, tuition teachers and academy owners. It reads your register, decides who to chase, writes the message, understands replies and books follow-ups. You approve, it works.</p>
+</header>
+
+<section>
+  <div class="k">1 · The problem</div>
+  <h2>Small businesses sell on trust and then can't collect</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+    <sc-for list="{{ problems }}" as="x" hint-placeholder-count="3">
+      <div class="c"><div style="font-weight:700;margin-bottom:6px">{{ x.t }}</div><p>{{ x.d }}</p></div>
+    </sc-for>
+  </div>
+  <p style="margin-top:14px"><b>Value claim to prove:</b> if Tagaza recovers even Rs 5,000 a month for a shop, Rs 999 a month pays for itself five times over. The dashboard shows that number on day one.</p>
+</section>
+
+<section>
+  <div class="k">2 · Who pays</div>
+  <h2>Same engine, three labels</h2>
+  <div style="background:#FBF6EA;border:1.5px solid #1B1A2E;border-radius:2px;overflow-x:auto">
+    <div style="min-width:760px">
+      <div style="display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1.3fr;font-size:12px;font-weight:600;color:#4A4768;background:#F2EADB;padding:12px 18px;gap:12px"><div></div><div>Shopkeeper</div><div>Tuition teacher</div><div>Academy owner</div></div>
+      <sc-for list="{{ labels }}" as="r" hint-placeholder-count="5">
+        <div style="display:grid;grid-template-columns:1fr 1.3fr 1.3fr 1.3fr;padding:12px 18px;gap:12px;border-top:1px solid #BDB190;font-size:14px"><div style="font-weight:600">{{ r.a }}</div><div>{{ r.b }}</div><div>{{ r.c }}</div><div>{{ r.d }}</div></div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="k">3 · End-to-end flow</div>
+  <h2>From sign-up to money back</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">
+    <sc-for list="{{ flow }}" as="f" hint-placeholder-count="7">
+      <div style="flex:1 1 140px;min-width:140px;background:#FBF6EA;border:1.5px solid #1B1A2E;border-radius:2px;padding:14px;position:relative">
+        <div style="width:26px;height:26px;border-radius:99px;background:#F6E2B0;color:#4A3200;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center">{{ f.n }}</div>
+        <div style="font-weight:700;font-size:14px;margin:10px 0 4px">{{ f.t }}</div>
+        <div style="font-size:12px;line-height:1.55;color:#4A4768">{{ f.d }}</div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<section>
+  <div class="k">4 · Data model (Postgres)</div>
+  <h2>Every row belongs to a business</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+    <sc-for list="{{ tables }}" as="t" hint-placeholder-count="6">
+      <div class="c" style="padding:16px"><div style="font-weight:700;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#B02A14">{{ t.n }}</div><p style="margin-top:6px;font-size:13px;font-family:ui-monospace,Menlo,monospace;color:#2C2A47">{{ t.f }}</p><p style="margin-top:8px;font-size:12px;color:#4A4768">{{ t.d }}</p></div>
+    </sc-for>
+  </div>
+</section>
+
+<section>
+  <div class="k">5 · Backend jobs and AI endpoints</div>
+  <h2>What runs on the server, never in the browser</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+    <sc-for list="{{ jobs }}" as="j" hint-placeholder-count="6">
+      <div class="c" style="padding:16px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">{{ j.t }}</b><span style="font-size:11px;font-weight:600;background:#BDB190;color:#2C2A47;border-radius:99px;padding:3px 10px;white-space:nowrap">{{ j.k }}</span></div><p style="font-size:13px">{{ j.d }}</p></div>
+    </sc-for>
+  </div>
+</section>
+
+<section>
+  <div class="k">6 · Build plan</div>
+  <h2>Three days, one shippable product</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+    <sc-for list="{{ days }}" as="dy" hint-placeholder-count="3">
+      <div class="c"><div style="font-weight:700;font-size:16px">{{ dy.t }}</div><div style="font-size:12px;color:#B02A14;font-weight:600;margin:2px 0 10px">{{ dy.g }}</div><p style="white-space:pre-line">{{ dy.d }}</p></div>
+    </sc-for>
+  </div>
+</section>
+
+<section>
+  <div class="k">6b · The agent, and where it runs</div>
+  <h2>A real tool-using agent, hosted for free</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+    <div class="c"><div style="font-weight:700;margin-bottom:8px">Agent loop (Claude with tool use)</div><p style="white-space:pre-line">Every morning a cron job wakes the agent per business.
+It calls tools: get_overdue(), get_history(contact), draft_message(tone), propose_plan(contact), book_followup(date), flag_for_human(reason).
+Autonomy setting decides what it may send alone.
+Inbound replies run the same loop: promise, dispute, request or refusal. Disputes are never chased.</p></div>
+    <div class="c"><div style="font-weight:700;margin-bottom:8px">Hosting (all free tiers)</div><p style="white-space:pre-line">App and API routes: Vercel
+Database and auth: Neon Postgres, or Supabase
+Cron: Vercel Cron (daily on Hobby)
+AI: Claude API, key in Vercel env vars
+Messages: wa.me links for owners. WhatsApp Cloud API test number for inbound replies (up to 5 verified numbers, enough for 3 real testers). Email: Resend
+Risk: Meta business verification is slow, so the demo does not depend on it.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="k">7 · Honest scope</div>
+  <h2>What is real at submission, and what comes next</h2>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px">
+    <div class="c" style="border-color:#1B1A2E"><div style="font-weight:700;color:#B02A14;margin-bottom:8px">Real and working</div><p style="white-space:pre-line">Auth and private data per business
+Ledger, payments, history in Postgres
+Roman Urdu quick-add parsed by Claude
+AI reminders per tone, one-tap WhatsApp link and email
+Daily cron queue and weekly AI insight
+Plan limits enforced on the server</p></div>
+    <div class="c" style="border-color:#1B1A2E"><div style="font-weight:700;color:#4A3200;margin-bottom:8px">Next, stated openly</div><p style="white-space:pre-line">Automatic WhatsApp Business API sending
+Live JazzCash and Easypaisa subscription billing
+Staff roles beyond a simple owner and helper
+Urdu script output
+Export to PDF statements</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="k">8 · Proof for the judges</div>
+  <h2>Evidence beats claims</h2>
+  <p style="max-width:820px">Put Tagaza in front of 3 real users by Saturday evening: one shop, one tutor, one academy. Record the vlog clips while they enter real data. The README then states real numbers: contacts added, rupees tracked, reminders sent, rupees recovered.</p>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      problems:[
+        {t:'Records live on paper',d:'Udhaar registers get lost, smudged or disputed. Nobody knows the true total owed.'},
+        {t:'Chasing is awkward',d:'Asking a neighbour or a parent for money feels rude, so it keeps getting put off.'},
+        {t:'Money quietly disappears',d:'Late fees become bad debt. For a small business, a few thousand rupees a month decides profit.'}
+      ],
+      labels:[
+        {a:'Contact',b:'Customer',c:'Student and parent',d:'Student and parent'},
+        {a:'Charge',b:'Udhaar, one-off',c:'Monthly fee',d:'Batch fee'},
+        {a:'Extra field',b:'Due date',c:'Fee day, such as the 5th',d:'Batch and discount'},
+        {a:'Main report',b:'Who owes the most',c:'Unpaid this month',d:'Defaulters by batch'},
+        {a:'Plan',b:'Free then Pro',c:'Pro',d:'Academy'}
+      ],
+      flow:[
+        {n:'1',t:'Sign up',d:'Email login. Each business gets a private workspace.'},
+        {n:'2',t:'Pick business type',d:'Sets labels, defaults and optional sample data.'},
+        {n:'3',t:'Add entries',d:'Type in Roman Urdu. AI parses it. You confirm.'},
+        {n:'4',t:'Ledger updates',d:'Balances, risk and status update at once.'},
+        {n:'5',t:'Daily queue',d:'A cron job lists who is overdue and drafts messages.'},
+        {n:'6',t:'Send in one tap',d:'Choose tone, open WhatsApp or send email.'},
+        {n:'7',t:'Money comes back',d:'Record payment. The dashboard shows recovered rupees.'}
+      ],
+      tables:[
+        {n:'businesses',f:'id, owner_id, name, type, plan, due_day',d:'One per signed-up user. Type drives labels.'},
+        {n:'contacts',f:'id, business_id, name, phone, parent_name, batch',d:'Customers or students. Unique per business.'},
+        {n:'charges',f:'id, contact_id, amount, due_on, kind, note',d:'Udhaar or fee. Recurring fees generated monthly.'},
+        {n:'payments',f:'id, contact_id, amount, method, paid_at',d:'Cash, JazzCash, Easypaisa, bank. Partial allowed.'},
+        {n:'reminders',f:'id, contact_id, tone, channel, body, sent_at, outcome',d:'Logs each message and whether payment followed.'},
+        {n:'insights',f:'id, business_id, week_of, summary, risk_json',d:'Cached weekly AI summary.'}
+      ],
+      jobs:[
+        {t:'Parse quick-add text',k:'API route · Claude',d:'Roman Urdu or English to JSON: name, amount, type, due date. Validated with a schema. Always shown for confirmation.'},
+        {t:'Write a reminder',k:'API route · Claude',d:'Uses balance, days overdue, past reminders and chosen tone. Returns a short Roman Urdu or English message.'},
+        {t:'Daily overdue queue',k:'Cron · daily',d:'Finds contacts past due without a recent reminder, creates draft reminders and marks them ready.'},
+        {t:'Monthly fee generator',k:'Cron · monthly',d:'Creates this month\u2019s charge for every active tutor or academy student on their fee day.'},
+        {t:'Weekly insight',k:'Cron · Monday',d:'Summarises outstanding, risk and who to call first. Stored and shown on the dashboard.'},
+        {t:'Plan gate',k:'Server check',d:'Blocks the 11th contact on Free and returns an upgrade prompt. Never trusts the browser.'}
+      ],
+      days:[
+        {t:'Friday',g:'A working ledger',d:'Repo, deploy, auth\nSchema and row-level security\nContacts, charges, payments\nBusiness-type labels\nDashboard with real totals'},
+        {t:'Saturday',g:'The AI and the chasing',d:'Quick-add parsing\nReminder composer and tones\nDaily queue and weekly insight\nTest with 3 real users\nFilm the vlog clips'},
+        {t:'Sunday',g:'Trust and submission',d:'Plan limits and pricing page\nMobile polish and empty states\nREADME with real numbers\nTest live link in incognito\nSubmit 3 hours early'}
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

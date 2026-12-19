@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tagaza app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Noto+Naskh+Arabic:wght@700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Archivo,system-ui,sans-serif;color:#1B1A2E}
+.serif{font-family:Archivo,'Arial Narrow',sans-serif;font-stretch:92%;font-weight:800}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{cursor:pointer;font:600 13px Archivo,sans-serif;border-radius:2px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-sizing:border-box;border:1.5px solid #1B1A2E}
+.sm{min-height:40px;padding:0 12px}
+.row:hover{background:#EFE5D0}
+.nv:hover{background:#2C2A47}
+.mtabs{display:none}
+.pill{cursor:pointer;font:600 12px Archivo,sans-serif;border-radius:2px;padding:0 12px;min-height:40px;display:inline-flex;align-items:center;border:1.5px solid #1B1A2E}
+input,textarea{font:400 14px Archivo,sans-serif;color:#1B1A2E}
+.paper{background:#FBF6EA;border:1.5px solid #1B1A2E;border-radius:2px}
+@media (max-width:820px){.side{display:none!important}.mtabs{display:flex!important}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.split{flex-direction:column!important}.hm{display:none!important}.pad{padding:16px!important}}
+</style>
+</helmet>
+<div style="display:flex;min-height:980px;background:#F2EADB">
+
+<aside class="side" style="width:236px;flex:none;background:#1B1A2E;color:#F2EADB;padding:22px 14px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box">
+  <div style="display:flex;align-items:center;gap:12px;padding:2px 10px 22px">
+    <div style="font-family:'Noto Naskh Arabic',serif;width:38px;height:38px;background:#D2381F;color:#FBF6EA;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;transform:rotate(-5deg);border-radius:2px;outline:2px solid #FBF6EA;outline-offset:-5px">ت</div>
+    <div><div class="serif" style="font-weight:700;font-size:22px;letter-spacing:-0.01em;line-height:1">Tagaza</div><div style="font-size:11px;color:#CFC6B0;margin-top:3px">your collections agent</div></div>
+  </div>
+  <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+    <button class="nv" onClick="{{ n.go }}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:2px;border:0;cursor:pointer;font:500 14px Archivo,sans-serif;text-align:left;background:{{ n.bg }};color:{{ n.fg }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.d }}"></path></svg>
+      <span style="flex:1">{{ n.label }}</span>
+      <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="mono" style="font-size:11px;background:#D2381F;color:#FBF6EA;border-radius:99px;padding:2px 8px">{{ n.badge }}</span></sc-if>
+    </button>
+  </sc-for>
+  <div style="flex:1"></div>
+  <div style="border:1px solid #4A4768;border-radius:2px;padding:12px">
+    <div style="font-size:11px;color:#CFC6B0;text-transform:uppercase;letter-spacing:0.08em">Agent mode</div>
+    <div style="font-size:14px;font-weight:600;margin-top:4px">{{ autoName }}</div>
+    <div style="font-size:12px;color:#CFC6B0;margin-top:2px">{{ bizName }}</div>
+  </div>
+</aside>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+
+<sc-if value="{{ showBar }}" hint-placeholder-val="{{ true }}">
+<div class="pad" style="position:sticky;top:0;z-index:5;background:#F2EADB;border-bottom:1.5px solid #1B1A2E;padding:12px 24px">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1 1 320px;display:flex;align-items:center;gap:10px;border:1.5px solid #1B1A2E;border-radius:2px;padding:0 12px;min-height:46px;background:#FBF6EA">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B02A14" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg>
+      <input aria-label="Tell the agent" value="{{ qa }}" onInput="{{ onQa }}" placeholder="{{ placeholder }}" style="flex:1;min-width:0;border:0;outline:0;background:transparent;height:42px">
+    </div>
+    <button class="btn" onClick="{{ doParse }}" style="background:#1B1A2E;color:#FBF6EA">Tell agent</button>
+  </div>
+  <sc-if value="{{ hasParsed }}" hint-placeholder-val="{{ false }}">
+  <div class="paper" style="margin-top:12px;padding:14px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;box-shadow:4px 4px 0 #1B1A2E">
+    <div style="font-size:12px;font-weight:600;color:#B02A14;text-transform:uppercase;letter-spacing:0.08em;flex-basis:100%">Agent understood. Check before it writes to your register.</div>
+    <div style="min-width:110px"><div style="font-size:12px;color:#4A4768">Name</div><div style="font-weight:600">{{ p.name }}</div></div>
+    <div style="min-width:110px"><div style="font-size:12px;color:#4A4768">Amount</div><div class="mono" style="font-weight:600">{{ p.amt }}</div></div>
+    <div style="min-width:110px"><div style="font-size:12px;color:#4A4768">Entry</div><div style="font-weight:600">{{ p.type }}</div></div>
+    <div style="min-width:110px"><div style="font-size:12px;color:#4A4768">Due</div><div style="font-weight:600">{{ p.due }}</div></div>
+    <div style="flex:1"></div>
+    <button class="btn sm" onClick="{{ editParsed }}" style="background:#FBF6EA;color:#1B1A2E">Edit</button>
+    <button class="btn sm" onClick="{{ confirmParsed }}" style="background:#1B1A2E;color:#FBF6EA">Write to register</button>
+  </div>
+  </sc-if>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+  <div role="status" style="margin-top:12px;border-radius:2px;background:#CFE3E0;color:#0B4A4A;padding:10px 14px;font-size:13px;font-weight:600;border:1.5px solid #0F6B6B">{{ toast }}</div>
+  </sc-if>
+</div>
+</sc-if>
+
+<div class="pad" style="padding:24px;flex:1;box-sizing:border-box;max-width:1180px;width:100%">
+
+<!-- ONBOARDING -->
+<sc-if value="{{ isOnb }}" hint-placeholder-val="{{ false }}">
+<div class="paper" style="max-width:860px;margin:24px auto;padding:32px;display:flex;flex-direction:column;gap:20px;box-shadow:6px 6px 0 #1B1A2E">
+  <div>
+    <div style="font-size:12px;font-weight:600;color:#B02A14;text-transform:uppercase;letter-spacing:0.08em">Hire your agent · step 2 of 3</div>
+    <h1 class="serif" style="margin:6px 0 4px;font-size:32px;letter-spacing:-0.02em">Who is Tagaza chasing for?</h1>
+    <p style="margin:0;color:#4A4768;font-size:14px">The agent learns your wording, due dates and reports from this. Change it any time.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+    <sc-for list="{{ bizCards }}" as="b" hint-placeholder-count="3">
+      <button onClick="{{ b.pickIt }}" aria-pressed="{{ b.on }}" style="text-align:left;cursor:pointer;border-radius:2px;padding:18px;background:{{ b.bg }};border:2px solid #1B1A2E;box-shadow:{{ b.sh }};font-family:Archivo,sans-serif;display:flex;flex-direction:column;gap:6px">
+        <span class="serif" style="font-size:19px;font-weight:700;color:#1B1A2E">{{ b.name }}</span>
+        <span style="font-size:13px;color:#2C2A47">{{ b.line }}</span>
+        <span style="font-size:12px;color:#4A4768;margin-top:6px">Tracks: {{ b.tracks }}</span>
+      </button>
+    </sc-for>
+  </div>
+  <div><button class="btn" onClick="{{ launch }}" style="background:#D2381F;color:#FBF6EA;border-color:#1B1A2E;min-width:220px">Put the agent to work</button></div>
+</div>
+</sc-if>
+
+<!-- DESK -->
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+  <div>
+    <div style="font-size:12px;font-weight:600;color:#B02A14;text-transform:uppercase;letter-spacing:0.08em">Thursday 18 December · {{ bizName }}</div>
+    <h1 class="serif" style="margin:4px 0 0;font-size:34px;letter-spacing:-0.02em">Today's desk</h1>
+  </div>
+  <div class="kpis paper" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+      <div style="padding:16px 18px;border-right:1.5px solid #1B1A2E;border-bottom:0;background:{{ k.bg }}">
+        <div style="font-size:12px;color:#4A4768;font-weight:500">{{ k.label }}</div>
+        <div class="mono" style="font-size:{{ k.size }};font-weight:600;margin-top:6px;color:{{ k.fg }}">{{ k.value }}</div>
+        <div style="font-size:12px;color:#4A4768;margin-top:4px">{{ k.note }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div class="split" style="display:flex;gap:16px;align-items:flex-start">
+    <div class="paper" style="flex:62 1 0;min-width:0;overflow:hidden">
+      <div style="padding:16px 18px;border-bottom:1.5px solid #1B1A2E;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><div class="serif" style="font-weight:700;font-size:19px">The agent's plan for today</div><div style="font-size:12px;color:#4A4768">It reads your register, decides who to chase, drafts the message and waits for your OK.</div></div>
+        <button class="btn sm" onClick="{{ openAgent }}" style="background:#D2381F;color:#FBF6EA">Review {{ queueCount }} drafts</button>
+      </div>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4">
+        <div class="row" style="display:flex;gap:12px;padding:12px 18px;border-top:1px dashed #BDB190;align-items:flex-start">
+          <span class="mono" style="width:24px;height:24px;border-radius:99px;border:1.5px solid #1B1A2E;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;margin-top:2px">{{ s.n }}</span>
+          <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">{{ s.t }}</div><div style="font-size:13px;color:#4A4768;margin-top:2px">{{ s.why }}</div></div>
+          <span style="font-size:11px;font-weight:600;border-radius:2px;padding:4px 8px;white-space:nowrap;background:{{ s.bg }};color:{{ s.fg }}">{{ s.tag }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="flex:38 1 0;min-width:0;display:flex;flex-direction:column;gap:16px">
+      <div class="paper" style="padding:18px;display:flex;flex-direction:column;gap:10px">
+        <div class="serif" style="font-weight:700;font-size:19px">Monday briefing</div>
+        <p style="margin:0;font-size:14px;line-height:1.65;color:#2C2A47">{{ insight }}</p>
+      </div>
+      <div class="paper" style="overflow:hidden">
+        <div style="padding:14px 18px;border-bottom:1.5px solid #1B1A2E;display:flex;justify-content:space-between;align-items:center"><span class="serif" style="font-weight:700;font-size:17px">Overdue</span><span class="mono" style="font-size:12px;background:#D2381F;color:#FBF6EA;border-radius:2px;padding:2px 8px">{{ overdueCount }}</span></div>
+        <sc-for list="{{ overdueRows }}" as="r" hint-placeholder-count="4">
+          <button class="row" onClick="{{ r.open }}" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 18px;border:0;border-top:1px dashed #BDB190;background:transparent;cursor:pointer;text-align:left;font-family:Archivo,sans-serif;min-height:48px;box-sizing:border-box">
+            <span style="flex:1;font-size:14px;font-weight:600;color:#1B1A2E">{{ r.name }}</span>
+            <span class="mono" style="font-size:12px;color:#B02A14">{{ r.days }}d</span>
+            <span class="mono" style="font-size:14px;font-weight:600;color:#1B1A2E">{{ r.bal }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- REGISTER -->
+<sc-if value="{{ isCon }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
+    <div>
+      <h1 class="serif" style="margin:0;font-size:34px;letter-spacing:-0.02em">Register</h1>
+      <p style="margin:4px 0 0;color:#4A4768;font-size:14px">Every {{ contactLower }} and what they owe. Nothing on paper.</p>
+    </div>
+    <span class="mono" style="font-size:12px;font-weight:600;border-radius:2px;padding:6px 12px;border:1.5px solid #1B1A2E;background:{{ capBg }};color:{{ capFg }}">{{ capText }}</span>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <input aria-label="Search" value="{{ q }}" onInput="{{ onQ }}" placeholder="Search by name" style="flex:1 1 220px;min-height:44px;border:1.5px solid #1B1A2E;border-radius:2px;padding:0 12px;box-sizing:border-box;background:#FBF6EA">
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+      <button class="pill" onClick="{{ f.go }}" style="background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button>
+    </sc-for>
+    <sc-if value="{{ isAcademy }}" hint-placeholder-val="{{ false }}"><span class="pill" style="cursor:default;background:#FBF6EA">Batch: All</span></sc-if>
+  </div>
+  <div class="paper" style="overflow:hidden">
+    <sc-for list="{{ conRows }}" as="r" hint-placeholder-count="5">
+      <button class="row" onClick="{{ r.open }}" style="width:100%;display:flex;align-items:center;gap:14px;padding:12px 18px;border:0;border-top:1px dashed #BDB190;background:transparent;cursor:pointer;text-align:left;font-family:Archivo,sans-serif;min-height:62px;box-sizing:border-box">
+        <span class="serif" style="width:38px;height:38px;border-radius:2px;background:#1B1A2E;color:#FBF6EA;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:18px">{{ r.ini }}</span>
+        <span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font-weight:600;font-size:14px;color:#1B1A2E">{{ r.name }}</span><span style="font-size:12px;color:#4A4768">{{ r.sub }}</span></span>
+        <span class="hm mono" style="font-size:12px;color:#4A4768;width:112px">{{ r.phone }}</span>
+        <span class="mono" style="width:96px;text-align:right;font-weight:600;font-size:14px;color:#1B1A2E">{{ r.bal }}</span>
+        <span style="width:84px;text-align:center;font-size:11px;font-weight:600;border-radius:2px;padding:5px 0;background:{{ r.sbg }};color:{{ r.sfg }}">{{ r.status }}</span>
+      </button>
+    </sc-for>
+    <sc-if value="{{ conEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:32px;text-align:center;color:#4A4768;font-size:14px">Nobody matches. Tell the agent in the bar above to add someone.</div></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- DETAIL -->
+<sc-if value="{{ isDet }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+  <button onClick="{{ backToCon }}" style="align-self:flex-start;border:0;background:none;cursor:pointer;color:#B02A14;font:600 13px Archivo,sans-serif;min-height:40px;padding:0">‹ Back to register</button>
+  <div class="paper" style="padding:20px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;box-shadow:5px 5px 0 #1B1A2E">
+    <div>
+      <div class="serif" style="font-size:28px;font-weight:700;letter-spacing:-0.02em">{{ d.name }}</div>
+      <div style="font-size:13px;color:#4A4768;margin-top:2px">{{ d.sub }} · <span class="mono">{{ d.phone }}</span></div>
+      <span style="display:inline-block;margin-top:8px;font-size:11px;font-weight:600;border-radius:2px;padding:4px 10px;background:{{ d.sbg }};color:{{ d.sfg }}">{{ d.status }}</span>
+    </div>
+    <div style="text-align:right">
+      <div style="font-size:12px;color:#4A4768">Outstanding</div>
+      <div class="mono" style="font-size:32px;font-weight:600">{{ d.bal }}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn sm" onClick="{{ openPay }}" style="background:#FBF6EA;color:#1B1A2E">+ Record payment</button>
+        <button class="btn sm" onClick="{{ d.remind }}" style="background:#D2381F;color:#FBF6EA">Ask agent to chase</button>
+      </div>
+    </div>
+  </div>
+  <sc-if value="{{ payOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="paper" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+    <div class="serif" style="font-weight:700;font-size:18px">Record a payment from {{ d.name }}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input aria-label="Amount in rupees" class="mono" value="{{ payAmt }}" onInput="{{ onPayAmt }}" placeholder="Amount (Rs)" style="min-height:44px;width:160px;border:1.5px solid #1B1A2E;border-radius:2px;padding:0 12px;box-sizing:border-box;background:#fff">
+      <sc-for list="{{ methods }}" as="m" hint-placeholder-count="4">
+        <button class="pill" onClick="{{ m.go }}" style="background:{{ m.bg }};color:{{ m.fg }}">{{ m.label }}</button>
+      </sc-for>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn sm" onClick="{{ savePay }}" style="background:#1B1A2E;color:#FBF6EA">Stamp it paid</button>
+      <button class="btn sm" onClick="{{ closePay }}" style="background:#FBF6EA;color:#1B1A2E">Cancel</button>
+    </div>
+  </div>
+  </sc-if>
+  <div class="split" style="display:flex;gap:16px;align-items:flex-start">
+    <div class="paper" style="flex:60 1 0;min-width:0;padding:18px">
+      <div class="serif" style="font-weight:700;font-size:19px;margin-bottom:6px">Ledger</div>
+      <sc-for list="{{ ledger }}" as="e" hint-placeholder-count="3">
+        <div style="display:grid;grid-template-columns:62px 1fr auto 104px;gap:10px;align-items:center;padding:10px 0;border-top:1px dashed #BDB190;font-size:14px">
+          <div class="mono" style="font-size:12px;color:#4A4768">{{ e.d }}</div>
+          <div style="min-width:0">{{ e.n }}</div>
+          <div class="mono" style="font-weight:600;color:{{ e.fg }}">{{ e.amt }}</div>
+          <div class="mono" style="text-align:right;font-size:12px;color:#4A4768">bal {{ e.run }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div class="paper" style="flex:40 1 0;min-width:0;padding:18px">
+      <div class="serif" style="font-weight:700;font-size:19px;margin-bottom:6px">What the agent did</div>
+      <sc-for list="{{ hist }}" as="h" hint-placeholder-count="2">
+        <div style="padding:10px 0;border-top:1px dashed #BDB190;font-size:13px;display:flex;flex-direction:column;gap:2px">
+          <div style="font-weight:600">{{ h.when }} · {{ h.tone }} · {{ h.ch }}</div>
+          <div style="color:{{ h.fg }}">{{ h.out }}</div>
+        </div>
+      </sc-for>
+      <sc-if value="{{ histEmpty }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#4A4768">Nothing sent yet. The agent starts chasing when a due date passes.</div></sc-if>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<!-- AGENT -->
+<sc-if value="{{ isRem }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+  <div>
+    <h1 class="serif" style="margin:0;font-size:34px;letter-spacing:-0.02em">Agent</h1>
+    <p style="margin:4px 0 0;color:#4A4768;font-size:14px">It drafts, listens for replies and follows up. You approve what goes out.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="pill" onClick="{{ tabReady }}" style="background:{{ tReadyBg }};color:{{ tReadyFg }}">Needs your OK ({{ queueCount }})</button>
+    <button class="pill" onClick="{{ tabReplies }}" style="background:{{ tRepBg }};color:{{ tRepFg }}">Replies ({{ replyCount }})</button>
+    <button class="pill" onClick="{{ tabSent }}" style="background:{{ tSentBg }};color:{{ tSentFg }}">Activity log</button>
+  </div>
+  <sc-if value="{{ rtabReady }}" hint-placeholder-val="{{ true }}">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+    <sc-for list="{{ queue }}" as="q" hint-placeholder-count="3">
+      <div class="paper" style="padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:4px 4px 0 #1B1A2E">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="serif" style="font-weight:700;font-size:18px">{{ q.name }}</div><div class="mono" style="font-size:12px;color:#B02A14;font-weight:600">{{ q.days }} days overdue</div></div>
+          <div class="mono" style="font-size:20px;font-weight:600">{{ q.bal }}</div>
+        </div>
+        <div style="font-size:12px;color:#4A4768;border-left:3px solid #E3A21A;padding-left:10px">{{ q.why }}</div>
+        <div style="display:flex;gap:6px">
+          <button class="pill" onClick="{{ q.t1 }}" style="background:{{ q.b1 }};color:{{ q.f1 }}">Polite</button>
+          <button class="pill" onClick="{{ q.t2 }}" style="background:{{ q.b2 }};color:{{ q.f2 }}">Firm</button>
+          <button class="pill" onClick="{{ q.t3 }}" style="background:{{ q.b3 }};color:{{ q.f3 }}">Final</button>
+        </div>
+        <div style="background:#fff;border:1.5px solid #1B1A2E;border-radius:2px;padding:12px;font-size:14px;line-height:1.55;color:#1B1A2E">{{ q.msg }}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn sm" href="{{ q.wa }}" target="_blank" rel="noopener" onClick="{{ q.sendWa }}" style="background:#1B1A2E;color:#FBF6EA">Approve · WhatsApp</a>
+          <button class="btn sm" onClick="{{ q.sendEm }}" style="background:#FBF6EA;color:#1B1A2E">Email</button>
+          <button class="btn sm" onClick="{{ q.skip }}" style="background:transparent;border-color:transparent;color:#4A4768">Skip</button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}"><div class="paper" style="padding:32px;text-align:center;color:#4A4768;font-size:14px">Nothing waiting. The agent will draft again tomorrow morning.</div></sc-if>
+  </sc-if>
+  <sc-if value="{{ rtabReplies }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <sc-for list="{{ replies }}" as="r" hint-placeholder-count="2">
+      <div class="paper" style="padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+        <div><div style="font-size:12px;color:#4A4768;text-transform:uppercase;letter-spacing:0.08em">{{ r.who }} wrote</div><div style="margin-top:6px;font-size:15px;line-height:1.5;background:#fff;border:1.5px solid #1B1A2E;border-radius:2px;padding:12px">{{ r.said }}</div></div>
+        <div><div style="font-size:12px;color:#B02A14;font-weight:600;text-transform:uppercase;letter-spacing:0.08em">Agent understood</div><div style="margin-top:6px;font-size:14px;line-height:1.6">{{ r.read }}</div><div style="margin-top:8px;font-size:12px;font-weight:600;display:inline-block;background:{{ r.bg }};color:{{ r.fg }};border-radius:2px;padding:4px 8px">{{ r.next }}</div></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+  <sc-if value="{{ rtabSent }}" hint-placeholder-val="{{ false }}">
+  <div class="paper" style="overflow:hidden">
+    <sc-for list="{{ sentRows }}" as="s" hint-placeholder-count="3">
+      <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:8px;padding:12px 18px;border-top:1px dashed #BDB190;font-size:14px;align-items:center">
+        <div style="font-weight:600">{{ s.name }}</div><div>{{ s.tone }} · {{ s.ch }}</div><div class="mono" style="text-align:right">{{ s.amt }}</div>
+        <div style="text-align:right"><span style="font-size:11px;font-weight:600;border-radius:2px;padding:4px 8px;background:{{ s.bg }};color:{{ s.fg }}">{{ s.out }}</span></div>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<!-- SETTINGS -->
+<sc-if value="{{ isSet }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px">
+  <h1 class="serif" style="margin:0;font-size:34px;letter-spacing:-0.02em">Settings and plan</h1>
+  <div style="display:flex;gap:8px">
+    <button class="pill" onClick="{{ tabProfile }}" style="background:{{ tPBg }};color:{{ tPFg }}">Agent and business</button>
+    <button class="pill" onClick="{{ tabPlans }}" style="background:{{ tLBg }};color:{{ tLFg }}">Plans and usage</button>
+  </div>
+  <sc-if value="{{ stabProfile }}" hint-placeholder-val="{{ true }}">
+  <div class="paper" style="padding:20px;display:flex;flex-direction:column;gap:20px;max-width:760px">
+    <div>
+      <div class="serif" style="font-weight:700;font-size:19px;margin-bottom:4px">How much freedom does the agent get?</div>
+      <div style="font-size:13px;color:#4A4768;margin-bottom:10px">Start careful. Raise it as you trust it.</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{ autos }}" as="a" hint-placeholder-count="3">
+          <button onClick="{{ a.go }}" style="text-align:left;cursor:pointer;border:2px solid #1B1A2E;border-radius:2px;padding:12px 14px;background:{{ a.bg }};font-family:Archivo,sans-serif;color:{{ a.fg }}"><span style="font-weight:600;font-size:14px">{{ a.t }}</span><br><span style="font-size:13px;opacity:0.85">{{ a.d }}</span></button>
+        </sc-for>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">Business type. Switch it and every label changes.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <sc-for list="{{ bizSwitch }}" as="b" hint-placeholder-count="3">
+          <button class="pill" onClick="{{ b.go }}" style="background:{{ b.bg }};color:{{ b.fg }}">{{ b.label }}</button>
+        </sc-for>
+        <button class="pill" onClick="{{ replayOnb }}" style="border-style:dashed;background:transparent">Replay onboarding</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+  <sc-if value="{{ stabPlans }}" hint-placeholder-val="{{ false }}">
+  <div class="paper" style="padding:18px;max-width:760px">
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>Contacts used on Free</span><span class="mono">{{ capText }}</span></div>
+    <div style="height:10px;border:1.5px solid #1B1A2E;margin-top:8px;background:#fff"><div style="height:7px;width:{{ capPct }};background:{{ capBar }}"></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+    <sc-for list="{{ plans }}" as="pl" hint-placeholder-count="3">
+      <div class="paper" style="padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:{{ pl.sh }}">
+        <div class="serif" style="font-weight:700;font-size:20px">{{ pl.name }}</div>
+        <div class="mono" style="font-size:28px;font-weight:600">{{ pl.price }}<span style="font-size:13px;font-weight:400;color:#4A4768">/mo</span></div>
+        <div style="font-size:13px;color:#2C2A47;line-height:1.6;flex:1">{{ pl.feat }}</div>
+        <button class="btn" onClick="{{ pl.go }}" style="background:{{ pl.bg }};color:{{ pl.fg }}">{{ pl.cta }}</button>
+      </div>
+    </sc-for>
+  </div>
+  <sc-if value="{{ hasUpg }}" hint-placeholder-val="{{ false }}">
+  <div style="background:#F6E2B0;border:1.5px solid #1B1A2E;border-radius:2px;padding:16px;font-size:14px;color:#4A3200;line-height:1.6;max-width:760px">
+    <b>{{ upg }} plan.</b> Pakistani payment checkout is coming next. Contact admin to activate for the beta.
+    <div style="margin-top:10px"><button class="btn sm" onClick="{{ closeUpg }}" style="background:#FBF6EA;color:#1B1A2E">Close</button></div>
+  </div>
+  </sc-if>
+  </sc-if>
+</div>
+</sc-if>
+
+</div>
+
+<nav class="mtabs" aria-label="Main" style="position:sticky;bottom:0;z-index:6;background:#1B1A2E;justify-content:space-around;padding:6px 0">
+  <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
+    <button onClick="{{ n.go }}" style="min-width:64px;min-height:48px;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px Archivo,sans-serif;color:{{ n.tfg }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.d }}"></path></svg>
+      <span>{{ n.short }}</span>
+    </button>
+  </sc-for>
+</nav>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+const L = {
+  shop:{name:'Shopkeeper',contacts:'Customers',lower:'customer',thing:'udhaar',ph:'Tell the agent: Ali ko 500 udhaar, Friday tak   or   Tariq ne 300 de diye'},
+  tutor:{name:'Tuition teacher',contacts:'Students',lower:'student',thing:'fees',ph:'Tell the agent: Hamza fees 3000 mil gayi   or   Ayesha ki fees 3000 baqi'},
+  academy:{name:'Academy owner',contacts:'Students',lower:'student',thing:'fees',ph:'Tell the agent: Zain MDCAT fee 8000 baqi, Friday tak'}
+};
+const BASE = {shop:{col:18000,rec:11500},tutor:{col:24000,rec:9000},academy:{col:96000,rec:32000}};
+const seed = () => ({
+  shop:[
+    {id:'s1',name:'Tariq Mehmood',sub:'Regular customer',phone:'0300-1234567',days:24,last:'Firm, 3 days ago',ledger:[{d:'02 Nov',t:'c',a:5000,n:'Monthly ration'},{d:'28 Nov',t:'c',a:3500,n:'Ration, 2nd lot'}],hist:[{when:'15 Dec',tone:'Firm',ch:'WhatsApp',out:'No payment yet',fg:'#B02A14'},{when:'05 Dec',tone:'Polite',ch:'WhatsApp',out:'No payment yet',fg:'#B02A14'}]},
+    {id:'s2',name:'Bilal Ahmed',sub:'Neighbour',phone:'0321-5550198',days:21,last:'Polite, 6 days ago',ledger:[{d:'27 Nov',t:'c',a:6000,n:'Cooking oil + flour'}],hist:[{when:'12 Dec',tone:'Polite',ch:'WhatsApp',out:'Replied: promised Friday',fg:'#7A5200'}]},
+    {id:'s3',name:'Sana Stores',sub:'Small retailer',phone:'0333-7001122',days:12,last:'Polite, 9 days ago',ledger:[{d:'01 Dec',t:'c',a:12000,n:'Wholesale stock'},{d:'10 Dec',t:'p',a:4500,n:'Part payment, JazzCash'}],hist:[{when:'09 Dec',tone:'Polite',ch:'WhatsApp',out:'Paid Rs 4,500 in 1 day',fg:'#0B4A4A'}]},
+    {id:'s4',name:'Ali Raza',sub:'Regular customer',phone:'0345-2223344',days:0,last:'None yet',ledger:[{d:'16 Dec',t:'c',a:500,n:'Udhaar, due Friday'}],hist:[]},
+    {id:'s5',name:'Nadia Bibi',sub:'Regular customer',phone:'0301-9988776',days:0,last:'None yet',ledger:[{d:'17 Dec',t:'c',a:1800,n:'Udhaar, due Monday'}],hist:[]},
+    {id:'s6',name:'Usman Khan',sub:'Regular customer',phone:'0312-4455667',days:0,last:'Paid in full',ledger:[{d:'03 Dec',t:'c',a:2500,n:'Udhaar'},{d:'11 Dec',t:'p',a:2500,n:'Paid in full, cash'}],hist:[{when:'08 Dec',tone:'Polite',ch:'WhatsApp',out:'Paid Rs 2,500 in 3 days',fg:'#0B4A4A'}]}
+  ],
+  tutor:[
+    {id:'t1',name:'Hamza Farooq',sub:'Parent: Mr. Farooq',phone:'0300-8812345',days:13,last:'Polite, 4 days ago',ledger:[{d:'05 Dec',t:'c',a:3000,n:'December fee'}],hist:[{when:'14 Dec',tone:'Polite',ch:'WhatsApp',out:'Replied: will pay Friday',fg:'#7A5200'}]},
+    {id:'t2',name:'Ayesha Saleem',sub:'Parent: Mrs. Saleem',phone:'0321-9087654',days:28,last:'Firm, 2 days ago',ledger:[{d:'05 Nov',t:'c',a:3000,n:'November fee'},{d:'05 Dec',t:'c',a:3000,n:'December fee'}],hist:[{when:'16 Dec',tone:'Firm',ch:'WhatsApp',out:'No payment yet',fg:'#B02A14'}]},
+    {id:'t3',name:'Zain Malik',sub:'Parent: Mr. Malik',phone:'0333-1122987',days:0,last:'Paid in full',ledger:[{d:'05 Dec',t:'c',a:3000,n:'December fee'},{d:'07 Dec',t:'p',a:3000,n:'Paid, Easypaisa'}],hist:[]},
+    {id:'t4',name:'Mahnoor Iqbal',sub:'Parent: Mrs. Iqbal',phone:'0345-6677889',days:0,last:'None yet',ledger:[{d:'05 Dec',t:'c',a:3500,n:'December fee, due 20th'}],hist:[]},
+    {id:'t5',name:'Daniyal Shah',sub:'Parent: Mr. Shah',phone:'0312-3344556',days:9,last:'Polite, 8 days ago',ledger:[{d:'05 Dec',t:'c',a:3000,n:'December fee'},{d:'12 Dec',t:'p',a:1000,n:'Part payment, cash'}],hist:[{when:'10 Dec',tone:'Polite',ch:'WhatsApp',out:'Paid Rs 1,000 in 2 days',fg:'#0B4A4A'}]},
+    {id:'t6',name:'Hira Naveed',sub:'Parent: Mrs. Naveed',phone:'0300-2200113',days:0,last:'Paid in full',ledger:[{d:'05 Dec',t:'c',a:3000,n:'December fee'},{d:'05 Dec',t:'p',a:3000,n:'Paid, cash'}],hist:[]}
+  ],
+  academy:[
+    {id:'a1',name:'Zain Ul Abideen',sub:'MDCAT Batch A · Mr. Hussain',phone:'0300-4455661',days:22,last:'Firm, 2 days ago',ledger:[{d:'01 Nov',t:'c',a:8000,n:'November batch fee'},{d:'01 Dec',t:'c',a:8000,n:'December batch fee'}],hist:[{when:'16 Dec',tone:'Firm',ch:'WhatsApp',out:'No payment yet',fg:'#B02A14'}]},
+    {id:'a2',name:'Maryam Tariq',sub:'ECAT Batch B · Mrs. Tariq',phone:'0321-7766554',days:14,last:'Polite, 5 days ago',ledger:[{d:'01 Dec',t:'c',a:9500,n:'December batch fee'}],hist:[{when:'13 Dec',tone:'Polite',ch:'Email',out:'Replied: salary on 20th',fg:'#7A5200'}]},
+    {id:'a3',name:'Omar Siddiqui',sub:'MDCAT Batch A · Mr. Siddiqui',phone:'0333-5544332',days:0,last:'Paid in full',ledger:[{d:'01 Dec',t:'c',a:8000,n:'December batch fee'},{d:'03 Dec',t:'p',a:8000,n:'Paid, bank transfer'}],hist:[]},
+    {id:'a4',name:'Laiba Rauf',sub:'O-Level Batch C · Mrs. Rauf',phone:'0345-1100229',days:6,last:'Polite, 2 days ago',ledger:[{d:'01 Dec',t:'c',a:12000,n:'December batch fee'},{d:'08 Dec',t:'p',a:7000,n:'Part payment, JazzCash'}],hist:[{when:'16 Dec',tone:'Polite',ch:'WhatsApp',out:'No payment yet',fg:'#B02A14'}]},
+    {id:'a5',name:'Haris Javed',sub:'ECAT Batch B · Mr. Javed',phone:'0312-8899001',days:0,last:'None yet',ledger:[{d:'15 Dec',t:'c',a:9500,n:'Admission fee, due 22nd'}],hist:[]},
+    {id:'a6',name:'Rida Anwar',sub:'O-Level Batch C · Mrs. Anwar',phone:'0300-6655443',days:0,last:'Paid in full',ledger:[{d:'01 Dec',t:'c',a:12000,n:'December batch fee'},{d:'02 Dec',t:'p',a:12000,n:'Paid, Easypaisa'}],hist:[]}
+  ]
+});
+const SENT = {
+  shop:[{name:'Bilal Ahmed',tone:'Polite',ch:'WhatsApp',amt:6000,out:'Promised Fri',ok:false},{name:'Sana Stores',tone:'Polite',ch:'WhatsApp',amt:12000,out:'Paid Rs 4,500',ok:true},{name:'Usman Khan',tone:'Polite',ch:'WhatsApp',amt:2500,out:'Paid in full',ok:true}],
+  tutor:[{name:'Hamza Farooq',tone:'Polite',ch:'WhatsApp',amt:3000,out:'Promised Fri',ok:false},{name:'Daniyal Shah',tone:'Polite',ch:'WhatsApp',amt:3000,out:'Paid Rs 1,000',ok:true},{name:'Hira Naveed',tone:'Polite',ch:'WhatsApp',amt:3000,out:'Paid in full',ok:true}],
+  academy:[{name:'Maryam Tariq',tone:'Polite',ch:'Email',amt:9500,out:'Promised 20th',ok:false},{name:'Laiba Rauf',tone:'Polite',ch:'WhatsApp',amt:12000,out:'Paid Rs 7,000',ok:true},{name:'Omar Siddiqui',tone:'Polite',ch:'Email',amt:8000,out:'Paid in full',ok:true}]
+};
+const REPLIES = {
+  shop:[
+    {who:'Bilal Ahmed',said:'bhai Friday tak de dunga, thora haath tang hai',read:'Promise to pay Rs 6,000 by Friday 19 Dec. Tone was apologetic, not refusing. Low risk if he keeps it.',next:'Follow-up booked: Sat 9:00 AM if unpaid',bg:'#F6E2B0',fg:'#4A3200'},
+    {who:'Tariq Mehmood',said:'Is mahine ka hisaab galat hai, 3500 wala saman nahi liya',read:'Disputes Rs 3,500 of Rs 8,500. This is not a delay, it is an objection. Do not send a Firm reminder.',next:'Flagged for you: check the 28 Nov entry',bg:'#F4C9C0',fg:'#7A1F0F'}
+  ],
+  tutor:[
+    {who:'Mr. Farooq (Hamza)',said:'Assalam o alaikum sir, Friday ko fees bhej dunga InshaAllah',read:'Promise to pay Rs 3,000 by Friday 19 Dec. Polite and consistent with his history.',next:'Follow-up booked: Sat 9:00 AM if unpaid',bg:'#F6E2B0',fg:'#4A3200'},
+    {who:'Mrs. Saleem (Ayesha)',said:'Can I pay half now and half next month?',read:'Asks for a 2-part plan: Rs 3,000 now, Rs 3,000 on 5 Jan. Two months are overdue.',next:'Agent proposes a plan for your approval',bg:'#F4C9C0',fg:'#7A1F0F'}
+  ],
+  academy:[
+    {who:'Mrs. Tariq (Maryam)',said:'Salary 20 ko ayegi, uske baad fees clear kar dungi',read:'Promise to pay Rs 9,500 on or after 20 Dec. Reason is credible. Dated promise.',next:'Follow-up booked: Sun 21 Dec 10:00 AM',bg:'#F6E2B0',fg:'#4A3200'},
+    {who:'Mr. Hussain (Zain)',said:'Fees kam kar dein to main aaj hi bhej deta hoon',read:'Asks for a discount on Rs 16,000 overdue. Needs a human decision.',next:'Flagged for you: discount request',bg:'#F4C9C0',fg:'#7A1F0F'}
+  ]
+};
+const NAV = [
+  {k:'dashboard',label:'Desk',short:'Desk',d:'M3 12l9-9 9 9M5 10v10h14V10'},
+  {k:'contacts',label:'Register',short:'Register',d:'M4 4h14a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4zM8 4v16M12 9h4M12 13h4'},
+  {k:'reminders',label:'Agent',short:'Agent',d:'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1'},
+  {k:'settings',label:'Settings and plan',short:'Plan',d:'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4'}
+];
+const AUTOS = [
+  {k:0,t:'Ask me first',d:'Agent drafts everything. Nothing is sent until you approve each one.'},
+  {k:1,t:'Auto-send polite, ask for firm',d:'Friendly first reminders go out on their own. Anything stronger waits for you.'},
+  {k:2,t:'Full autopilot',d:'Agent follows the schedule, handles replies and books follow-ups. You get a daily summary.'}
+];
+const bal = c => c.ledger.reduce((s,e)=>s+(e.t==='c'?e.a:-e.a),0);
+const rs = n => 'Rs ' + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+class Component extends DCLogic {
+  state = {screen:'dashboard',biz:'shop',data:seed(),sent:SENT,sel:null,q:'',f:'all',qa:'',parsed:null,tones:{},skipped:{},payOpen:false,payAmt:'',payMethod:'Cash',rtab:'ready',stab:'profile',upg:'',toast:'',pick:'shop',auto:1};
+  go(s){ return () => this.setState({screen:s,payOpen:false,toast:''}); }
+  msg(c,tone){
+    const b = bal(c), a = rs(b), th = L[this.state.biz].thing, n = c.name.split(' ')[0];
+    if (tone==='firm') return n + ' sahib, ' + th + ' ka ' + a + ' ' + c.days + ' din se baqi hai. Meherbani karke is hafte tak ada kar dein. Shukriya.';
+    if (tone==='final') return n + ', ' + a + ' ki aakhri yaad-dehani. Aaj hi ada na hui to ' + (this.state.biz==='shop'?'udhaar band karna paray ga.':'class jaari rakhna mushkil ho ga.');
+    return 'Assalam o Alaikum ' + n + ', umeed hai khairiyat se hon ge. Aap ka ' + th + ' ka ' + a + ' baqi hai. Jab suhulat ho ada kar dein. Shukriya!';
+  }
+  renderVals() {
+    const s = this.state, biz = s.biz, lab = L[biz], list = s.data[biz];
+    const stat = c => { const b = bal(c); return b<=0 ? ['Settled','#CFE3E0','#0B4A4A'] : c.days>0 ? ['Overdue','#F4C9C0','#7A1F0F'] : ['Due soon','#F6E2B0','#4A3200']; };
+    const view = s.screen==='detail' ? 'contacts' : s.screen;
+    const overdue = list.filter(c => bal(c)>0 && c.days>0).sort((a,b)=>b.days-a.days);
+    const queueAll = overdue.filter(c=>!s.skipped[c.id]);
+    const nav = NAV.map(n => ({...n, hasBadge:n.k==='reminders'&&queueAll.length>0, badge:queueAll.length, bg:view===n.k?'#2C2A47':'transparent', fg:view===n.k?'#FBF6EA':'#CFC6B0', tfg:view===n.k?'#FBF6EA':'#9C94B5', go:this.go(n.k)}));
+    const open = c => () => this.setState({screen:'detail',sel:c.id,payOpen:false});
+    const remind = c => () => this.setState({screen:'reminders',rtab:'ready'});
+    const out = list.reduce((t,c)=>t+Math.max(0,bal(c)),0);
+    const today = list.reduce((t,c)=>t+c.ledger.filter(e=>e.d==='18 Dec'&&e.t==='p').reduce((x,e)=>x+e.a,0),0);
+    const top = overdue.slice().sort((a,b)=>bal(b)-bal(a));
+    const risk = overdue.filter(c=>c.days>=20).length;
+    const insight = top.length>1 ? rs(out)+' outstanding. '+risk+' high-risk contact'+(risk===1?'':'s')+' have gone 20+ days without paying. Call '+top[0].name.split(' ')[0]+' first ('+rs(bal(top[0]))+'), then '+top[1].name.split(' ')[0]+' ('+rs(bal(top[1]))+'). The agent has already booked follow-ups for people who promised dates.' : rs(out)+' outstanding. Nobody is badly overdue. The agent keeps the weekly rhythm going.';
+    const kpis = [
+      {label:'Total outstanding',value:rs(out),note:list.filter(c=>bal(c)>0).length+' contacts owe you',size:'26px',bg:'transparent',fg:'#1B1A2E'},
+      {label:'Collected this month',value:rs(BASE[biz].col+today),note:'Cash, JazzCash, Easypaisa, bank',size:'20px',bg:'transparent',fg:'#1B1A2E'},
+      {label:'Overdue',value:overdue.length+' '+lab.lower+(overdue.length===1?'':'s'),note:'Past their due date',size:'20px',bg:'#F4C9C0',fg:'#7A1F0F'},
+      {label:'Recovered by agent',value:rs(BASE[biz].rec+today),note:'Paid within 7 days of a reminder',size:'20px',bg:'#CFE3E0',fg:'#0B4A4A'}
+    ];
+    const tones = ['polite','firm','final'];
+    const steps = queueAll.slice(0,3).map((c,i)=>({n:i+1,t:'Draft a '+(c.days>=20?'firm':'polite')+' reminder to '+c.name.split(' ')[0]+' for '+rs(bal(c)),why:c.days+' days overdue, last contact: '+c.last.toLowerCase()+'.',tag:s.auto===2?'Sending':'Waiting for you',bg:s.auto===2?'#CFE3E0':'#F6E2B0',fg:s.auto===2?'#0B4A4A':'#4A3200'}));
+    const rp = REPLIES[biz];
+    steps.push({n:steps.length+1,t:'Follow up on '+rp[0].who.split(' (')[0]+'\'s promise',why:'They promised a date. The agent checks the register that morning.',tag:'Booked',bg:'#CFE3E0',fg:'#0B4A4A'});
+    steps.push({n:steps.length+1,t:'Hold back on '+rp[1].who.split(' (')[0],why:'Their reply is a dispute or request, not a delay. No reminder goes out.',tag:'Needs a human',bg:'#F4C9C0',fg:'#7A1F0F'});
+    const overdueRows = overdue.slice(0,4).map(c=>({name:c.name,bal:rs(bal(c)),days:c.days,open:open(c)}));
+    const fl = [['all','All'],['overdue','Overdue'],['soon','Due soon'],['settled','Settled']];
+    const filters = fl.map(([k,l])=>({label:l,bg:s.f===k?'#1B1A2E':'#FBF6EA',fg:s.f===k?'#FBF6EA':'#1B1A2E',go:()=>this.setState({f:k})}));
+    const q = s.q.trim().toLowerCase();
+    const conRows = list.filter(c=>{ const st=stat(c)[0]; return (!q||c.name.toLowerCase().includes(q)) && (s.f==='all'||(s.f==='overdue'&&st==='Overdue')||(s.f==='soon'&&st==='Due soon')||(s.f==='settled'&&st==='Settled')); }).map(c=>{ const st=stat(c); return {name:c.name,sub:c.sub,phone:c.phone,ini:c.name.charAt(0),bal:rs(bal(c)),status:st[0],sbg:st[1],sfg:st[2],open:open(c)}; });
+    const n = list.length, capHigh = n>=10, capWarn = n>=9;
+    const sel = list.find(c=>c.id===s.sel) || list[0];
+    let run = 0;
+    const ledger = sel.ledger.map(e=>{ run += e.t==='c'?e.a:-e.a; return {d:e.d,n:e.n,amt:(e.t==='c'?'':'+')+rs(e.a),fg:e.t==='c'?'#B02A14':'#0B4A4A',run:rs(run)}; }).reverse();
+    const sst = stat(sel);
+    const d = {name:sel.name,sub:sel.sub,phone:sel.phone,bal:rs(bal(sel)),status:sst[0],sbg:sst[1],sfg:sst[2],remind:remind(sel)};
+    const hist = sel.hist.map(h=>({...h}));
+    const methods = ['Cash','JazzCash','Easypaisa','Bank'].map(m=>({label:m,bg:s.payMethod===m?'#1B1A2E':'#FBF6EA',fg:s.payMethod===m?'#FBF6EA':'#1B1A2E',go:()=>this.setState({payMethod:m})}));
+    const sentRows = s.sent[biz].map(x=>({name:x.name,tone:x.tone,ch:x.ch,amt:rs(x.amt),out:x.out,bg:x.ok?'#CFE3E0':'#F6E2B0',fg:x.ok?'#0B4A4A':'#4A3200'}));
+    const queue = queueAll.map(c=>{
+      const tone = s.tones[c.id]||(c.days>=20?'firm':'polite'), m = this.msg(c,tone), ph = c.phone.replace(/\D/g,'').replace(/^0/,'92');
+      const sendVia = ch => () => { const sent = {...s.sent}; sent[biz] = [{name:c.name,tone:cap(tone),ch:ch,amt:bal(c),out:'Pending',ok:false},...sent[biz]]; this.setState({sent,skipped:{...s.skipped,[c.id]:true}}); };
+      const setT = t => () => this.setState({tones:{...s.tones,[c.id]:t}});
+      const on = t => tone===t;
+      return {name:c.name,days:c.days,bal:rs(bal(c)),msg:m,why:'Why now: '+c.days+' days overdue, last contact '+c.last.toLowerCase()+'. Agent chose '+tone+'.',wa:'https://wa.me/'+ph+'?text='+encodeURIComponent(m),sendWa:sendVia('WhatsApp'),sendEm:sendVia('Email'),skip:()=>this.setState({skipped:{...s.skipped,[c.id]:true}}),
+        t1:setT('polite'),t2:setT('firm'),t3:setT('final'),
+        b1:on('polite')?'#1B1A2E':'#FBF6EA',f1:on('polite')?'#FBF6EA':'#1B1A2E',
+        b2:on('firm')?'#1B1A2E':'#FBF6EA',f2:on('firm')?'#FBF6EA':'#1B1A2E',
+        b3:on('final')?'#1B1A2E':'#FBF6EA',f3:on('final')?'#FBF6EA':'#1B1A2E'};
+    });
+    const tab = (cond) => cond ? ['#1B1A2E','#FBF6EA'] : ['#FBF6EA','#1B1A2E'];
+    const tr = tab(s.rtab==='ready'), tq = tab(s.rtab==='replies'), ts = tab(s.rtab==='sent'), tp = tab(s.stab==='profile'), tl = tab(s.stab==='plans');
+    const bizSwitch = ['shop','tutor','academy'].map(k=>({label:L[k].name,bg:biz===k?'#1B1A2E':'#FBF6EA',fg:biz===k?'#FBF6EA':'#1B1A2E',go:()=>this.setState({biz:k,sel:null,f:'all',q:'',qa:'',parsed:null})}));
+    const blines = {shop:['Customers who take things on credit.','udhaar, due dates, promises'],tutor:['Home or small-group tuition with monthly fees.','monthly fees, fee day, parents'],academy:['Batches, many students, staff.','batch fees, discounts, defaulters']};
+    const bizCards = ['shop','tutor','academy'].map(k=>({name:L[k].name,line:blines[k][0],tracks:blines[k][1],on:s.pick===k,bg:s.pick===k?'#F6E2B0':'#FBF6EA',sh:s.pick===k?'4px 4px 0 #1B1A2E':'none',pickIt:()=>this.setState({pick:k})}));
+    const autos = AUTOS.map(a=>({t:a.t,d:a.d,bg:s.auto===a.k?'#1B1A2E':'#FBF6EA',fg:s.auto===a.k?'#FBF6EA':'#1B1A2E',go:()=>this.setState({auto:a.k})}));
+    const plans = [
+      {name:'Free',price:'Rs 0',feat:'Up to 10 contacts. Agent drafts, you send. Basic ledger.',cta:'Current plan',bg:'#E8DEC7',fg:'#4A4768',sh:'none',go:()=>{}},
+      {name:'Pro',price:'Rs 999',feat:'Unlimited contacts. Daily agent, reply handling, promise follow-ups, weekly briefing.',cta:'Upgrade to Pro',bg:'#D2381F',fg:'#FBF6EA',sh:'5px 5px 0 #1B1A2E',go:()=>this.setState({upg:'Pro'})},
+      {name:'Academy',price:'Rs 2,499',feat:'Everything in Pro, plus batches, staff accounts and per-batch defaulter reports.',cta:'Upgrade to Academy',bg:'#1B1A2E',fg:'#FBF6EA',sh:'none',go:()=>this.setState({upg:'Academy'})}
+    ];
+    const parsedRaw = s.parsed;
+    return {
+      nav, bizName:lab.name, placeholder:lab.ph, contactLower:lab.lower, autoName:AUTOS[s.auto].t,
+      showBar:s.screen!=='onboarding', isOnb:s.screen==='onboarding', isDash:s.screen==='dashboard', isCon:s.screen==='contacts', isDet:s.screen==='detail', isRem:s.screen==='reminders', isSet:s.screen==='settings', isAcademy:biz==='academy',
+      qa:s.qa, onQa:e=>this.setState({qa:e.target.value,toast:''}),
+      doParse:()=>{ const t=s.qa.trim(); if(!t) return; const m=t.replace(/,/g,'').match(/\d+/); const dm=t.match(/(mon|tues|wed|thurs|fri|sat|sun)[a-z]*/i); const isPay=/mil gayi|mil gaye|de diye|de diya|\bdiye\b|received|paid|\bada\b/i.test(t); this.setState({parsed:{name:cap(t.split(/\s+/)[0]),amt:m?parseInt(m[0],10):0,isPay,due:dm?cap(dm[0]):'None'},toast:''}); },
+      hasParsed:!!parsedRaw, p:parsedRaw?{name:parsedRaw.name,amt:parsedRaw.amt?rs(parsedRaw.amt):'No amount found',type:parsedRaw.isPay?'Payment received':(biz==='shop'?'Udhaar given':'Fee charged'),due:parsedRaw.isPay?'n/a':parsedRaw.due}:{name:'',amt:'',type:'',due:''},
+      editParsed:()=>this.setState({parsed:null}),
+      confirmParsed:()=>{ const p=s.parsed; if(!p||!p.amt) return; const entry={d:'18 Dec',t:p.isPay?'p':'c',a:p.amt,n:p.isPay?'Payment via agent':(lab.thing==='udhaar'?'Udhaar':'Fee')+(p.due!=='None'?', due '+p.due:'')}; const nl=list.slice(); const i=nl.findIndex(c=>c.name.toLowerCase().startsWith(p.name.toLowerCase())); if(i>=0){ nl[i]={...nl[i],ledger:[...nl[i].ledger,entry]}; if(bal(nl[i])<=0) nl[i].days=0; } else { nl.push({id:'n'+Date.now(),name:p.name,sub:'Added by agent',phone:'03XX-XXXXXXX',days:0,last:'None yet',ledger:[entry],hist:[]}); } this.setState({data:{...s.data,[biz]:nl},parsed:null,qa:'',toast:'Written to register. '+p.name+': '+(p.isPay?'+':'')+rs(p.amt)+'.'}); },
+      toast:s.toast,
+      bizCards, launch:()=>this.setState({biz:s.pick,screen:'dashboard',sel:null}),
+      kpis, steps, overdueRows, overdueCount:overdue.length, insight, queueCount:queue.length, openAgent:this.go('reminders'),
+      q:s.q, onQ:e=>this.setState({q:e.target.value}), filters, conRows, conEmpty:conRows.length===0,
+      capText:n+' / 10 free', capBg:capHigh?'#F4C9C0':capWarn?'#F6E2B0':'#FBF6EA', capFg:capHigh?'#7A1F0F':capWarn?'#4A3200':'#1B1A2E', capPct:Math.min(100,n*10)+'%', capBar:capWarn?'#E3A21A':'#0F6B6B',
+      d, ledger, hist, histEmpty:hist.length===0, backToCon:this.go('contacts'),
+      payOpen:s.payOpen, openPay:()=>this.setState({payOpen:true,payAmt:String(Math.max(0,bal(sel)))}), closePay:()=>this.setState({payOpen:false}), payAmt:s.payAmt, onPayAmt:e=>this.setState({payAmt:e.target.value}), methods,
+      savePay:()=>{ const a=parseInt(String(s.payAmt).replace(/\D/g,''),10); if(!a) return; const nl=list.map(c=>{ if(c.id!==sel.id) return c; const nc={...c,ledger:[...c.ledger,{d:'18 Dec',t:'p',a,n:'Payment, '+s.payMethod}]}; if(bal(nc)<=0) nc.days=0; return nc; }); this.setState({data:{...s.data,[biz]:nl},payOpen:false}); },
+      rtabReady:s.rtab==='ready', rtabReplies:s.rtab==='replies', rtabSent:s.rtab==='sent', tabReady:()=>this.setState({rtab:'ready'}), tabReplies:()=>this.setState({rtab:'replies'}), tabSent:()=>this.setState({rtab:'sent'}),
+      tReadyBg:tr[0],tReadyFg:tr[1],tRepBg:tq[0],tRepFg:tq[1],tSentBg:ts[0],tSentFg:ts[1],
+      queue, queueEmpty:queue.length===0, sentRows, replies:rp, replyCount:rp.length,
+      stabProfile:s.stab==='profile', stabPlans:s.stab==='plans', tabProfile:()=>this.setState({stab:'profile'}), tabPlans:()=>this.setState({stab:'plans'}),
+      tPBg:tp[0],tPFg:tp[1],tLBg:tl[0],tLFg:tl[1],
+      autos, bizSwitch, replayOnb:()=>this.setState({screen:'onboarding',pick:biz}), plans, hasUpg:!!s.upg, upg:s.upg, closeUpg:()=>this.setState({upg:''})
+    };
+  }
+}
+</script>
+</body>
+</html>

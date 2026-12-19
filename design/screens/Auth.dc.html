@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>02 Sign up / Log in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Archivo,system-ui,sans-serif;color:#1B1A2E}
+a{color:inherit}
+.hd{font-family:Archivo,'Arial Narrow',sans-serif;font-stretch:92%;font-weight:800;letter-spacing:-0.02em}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{cursor:pointer;font:600 14px Archivo,sans-serif;border-radius:2px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-sizing:border-box;border:1.5px solid #1B1A2E}
+.pill{font:600 13px Archivo,sans-serif;border-radius:2px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;border:1.5px solid #1B1A2E;text-decoration:none;box-sizing:border-box}
+.paper{background:#FBF6EA;border:1.5px solid #1B1A2E;border-radius:2px}
+.nv:hover{background:#2C2A47}
+.inp{min-height:46px;border:1.5px solid #1B1A2E;border-radius:2px;padding:0 12px;box-sizing:border-box;background:#fff;font:400 15px Archivo,sans-serif;color:#1B1A2E;width:100%}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;min-height:820px;background:#F2EADB">
+<div style="flex:1 1 380px;background:#1B1A2E;color:#F2EADB;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;box-sizing:border-box"><div style="display:flex;align-items:center;gap:12px"><div style="font-family:'Noto Naskh Arabic',serif;width:38px;height:38px;background:#D2381F;color:#FBF6EA;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;transform:rotate(-5deg);border-radius:2px;outline:2px solid #FBF6EA;outline-offset:-5px">ت</div><div><div class="hd" style="font-size:22px;line-height:1;color:#FBF6EA">Tagaza</div><div style="font-size:11px;color:#CFC6B0;margin-top:3px">your collections agent</div></div></div>
+<div><div class="hd" style="font-size:52px;line-height:1">&ldquo;Bilal ne Friday kaha tha. Tagaza ne yaad rakha.&rdquo;</div><p style="margin:16px 0 0;font-size:15px;color:#CFC6B0;line-height:1.6">Your agent remembers every promise, so you don&#39;t have to.</p></div><div style="font-size:12px;color:#CFC6B0">Free for 10 contacts. No card needed.</div></div>
+<div style="flex:1.4 1 560px;padding:40px;display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;align-content:center;justify-content:center;box-sizing:border-box">
+<div style="flex:1 1 340px;max-width:420px;display:flex;flex-direction:column;gap:14px"><div style="font-size:12px;font-weight:600;color:#4A4768">STATE · WRONG PASSWORD</div>
+<div class="paper" style="padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:5px 5px 0 #1B1A2E">
+<div style="display:flex;gap:8px"><span class="pill" style="background:#FBF6EA;color:#1B1A2E">Sign up</span><span class="pill" style="background:#1B1A2E;color:#FBF6EA">Log in</span></div>
+<div style="font-size:14px;background:#F4C9C0;color:#7A1F0F;padding:10px 12px;border:1.5px solid #7A1F0F;font-weight:600" role="alert">That email and password don&#39;t match. Try again or reset your password.</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Email<div class="inp" style="display:flex;align-items:center;border-color:#1B1A2E;color:#1B1A2E">khan.store@gmail.com</div></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">Password<div class="inp" style="display:flex;align-items:center;border-color:#B02A14;color:#1B1A2E">••••••••</div><div style="font-size:12px;color:#B02A14;font-weight:600">Wrong password</div></label>
+<a class="btn" href="Onboard-type.dc.html" style="background:#D2381F;color:#FBF6EA;width:100%">Log in</a>
+<div style="display:flex;align-items:center;gap:10px;font-size:12px;color:#4A4768"><span style="flex:1;height:1px;background:#BDB190"></span>or<span style="flex:1;height:1px;background:#BDB190"></span></div>
+<button class="btn" style="background:#FBF6EA;color:#1B1A2E;width:100%">Continue with Google</button>
+<div style="font-size:13px;color:#B02A14;font-weight:600;text-align:center">Forgot password?</div></div></div>
+<div style="flex:1 1 340px;max-width:420px;display:flex;flex-direction:column;gap:14px"><div style="font-size:12px;font-weight:600;color:#4A4768">STATE · CHECK YOUR EMAIL</div>
+<div class="paper" style="padding:28px;display:flex;flex-direction:column;gap:14px;box-shadow:5px 5px 0 #1B1A2E">
+<div style="width:56px;height:56px;background:#CFE3E0;border:1.5px solid #1B1A2E;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1B1A2E" stroke-width="2" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"></path></svg></div>
+<h2 class="hd" style="margin:0;font-size:28px;line-height:1.1">Check your email.</h2>
+<p style="margin:0;font-size:14px;line-height:1.6;color:#2C2A47">We sent a confirmation link to <b>khan.store@gmail.com</b>. Open it to finish creating your account.</p>
+<a class="btn" href="Onboard-type.dc.html" style="background:#1B1A2E;color:#FBF6EA;width:100%">I confirmed, continue</a>
+<div style="font-size:13px;color:#4A4768;text-align:center">Didn&#39;t get it? <b style="color:#B02A14">Resend email</b> in 30 seconds</div></div></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

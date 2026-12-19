@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>07b Register · empty and limit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Archivo,system-ui,sans-serif;color:#1B1A2E}
+a{color:inherit}
+.hd{font-family:Archivo,'Arial Narrow',sans-serif;font-stretch:92%;font-weight:800;letter-spacing:-0.02em}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{cursor:pointer;font:600 14px Archivo,sans-serif;border-radius:2px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;box-sizing:border-box;border:1.5px solid #1B1A2E}
+.pill{font:600 13px Archivo,sans-serif;border-radius:2px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center;border:1.5px solid #1B1A2E;text-decoration:none;box-sizing:border-box}
+.paper{background:#FBF6EA;border:1.5px solid #1B1A2E;border-radius:2px}
+.nv:hover{background:#2C2A47}
+.inp{min-height:46px;border:1.5px solid #1B1A2E;border-radius:2px;padding:0 12px;box-sizing:border-box;background:#fff;font:400 15px Archivo,sans-serif;color:#1B1A2E;width:100%}
+</style>
+</helmet>
+<div style="min-height:620px;background:#F2EADB;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px"><div><div style="font-size:12px;font-weight:600;color:#B02A14;text-transform:uppercase;letter-spacing:0.08em">Register · edge states</div><h1 class="hd" style="margin:0;font-size:34px;line-height:1.05;margin-top:4px">Empty and at the limit</h1></div><div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch"><div style="flex:1 1 380px;display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;font-weight:600;color:#4A4768">STATE · EMPTY</div><div class="paper" style="flex:1 1 380px;padding:48px 28px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center"><div style="width:64px;height:64px;border:2px dashed #1B1A2E;display:flex;align-items:center;justify-content:center;font-size:30px;color:#B02A14" aria-hidden="true">+</div><div class="hd" style="font-size:24px">Nobody here yet.</div><p style="margin:0;font-size:14px;line-height:1.6;color:#2C2A47;max-width:320px">Type your first entry in the bar above, like &ldquo;Ali ko 500 udhaar&rdquo;, or load sample data to explore.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" style="background:#1B1A2E;color:#FBF6EA;">Add first person</button><button class="btn" style="background:#FBF6EA;color:#1B1A2E;">Load sample data</button></div></div></div><div style="flex:1 1 380px;display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;font-weight:600;color:#4A4768">STATE · 11TH CONTACT BLOCKED ON FREE</div><div style="flex:1 1 380px;background:rgba(27,26,46,0.12);padding:28px;display:flex;align-items:center;justify-content:center"><div class="paper" style="max-width:380px;padding:24px;display:flex;flex-direction:column;gap:12px;box-shadow:6px 6px 0 #1B1A2E"><div style="font-size:12px;font-weight:600;color:#B02A14;text-transform:uppercase;letter-spacing:0.08em">10 / 10 free contacts used</div><div class="hd" style="font-size:26px;line-height:1.1">Your register is full.</div><p style="margin:0;font-size:14px;line-height:1.6;color:#2C2A47">Go Pro for unlimited contacts, the daily agent and reply handling. Rs 999 a month.</p><div style="height:10px;border:1.5px solid #1B1A2E;background:#fff"><div style="height:7px;width:100%;background:#D2381F"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="Plans.dc.html" style="background:#D2381F;color:#FBF6EA;">See plans</a><button class="btn" style="background:transparent;border-color:transparent;color:#4A4768;">Not now</button></div></div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
