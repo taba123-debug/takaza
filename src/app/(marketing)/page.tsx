@@ -86,8 +86,8 @@ export default function Landing() {
 
         <section id="voices" className="scroll-mt-16 py-20">
           <div className="mx-auto max-w-6xl px-5">
-            <Reveal><h2 className={h2}>The same debt, in three voices.</h2>
-            <p className="mt-4 max-w-md text-ink-soft">The longer a due sits, the firmer the agent gets. Watch the wording change as the days pile up, then drag it yourself.</p></Reveal>
+            <Reveal><h2 className={h2}>Thirty days of udhaar, in thirty seconds.</h2>
+            <p className="mt-4 max-w-md text-ink-soft">The agent notices the missed date, drafts the next message and gets firmer as the days pile up. You approve every one. Watch Bilal&rsquo;s debt play out, or drag to any day.</p></Reveal>
             <div className="mt-12"><ToneDemo /></div>
           </div>
         </section>
