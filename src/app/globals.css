@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-arabic: var(--font-naskh);
+  --color-cream: #FBF6EA;
+  --color-paper: #F2EADB;
+  --color-ink: #1B1A2E;
+  --color-ink-soft: #4A4768;
+  --color-rule: #CFC6B0;
+  --color-vermilion: #D2381F;
+  --color-vermilion-deep: #B02A14;
+  --color-ok: #2F6B3F;
+  --color-warn: #B7791F;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  :root {
+    --background: #FBF6EA;
+    --foreground: #1B1A2E;
+    --card: #FFFDF6;
+    --card-foreground: #1B1A2E;
+    --popover: #FFFDF6;
+    --popover-foreground: #1B1A2E;
+    --primary: #D2381F;
+    --primary-foreground: #FBF6EA;
+    --secondary: #F2EADB;
+    --secondary-foreground: #1B1A2E;
+    --muted: #F2EADB;
+    --muted-foreground: #4A4768;
+    --accent: #F2EADB;
+    --accent-foreground: #1B1A2E;
+    --destructive: #B02A14;
+    --border: #CFC6B0;
+    --input: #CFC6B0;
+    --ring: #D2381F;
+    --chart-1: #D2381F;
+    --chart-2: #1B1A2E;
+    --chart-3: #B7791F;
+    --chart-4: #2F6B3F;
+    --chart-5: #4A4768;
+    --radius: 0.25rem;
+    --sidebar: #F2EADB;
+    --sidebar-foreground: #1B1A2E;
+    --sidebar-primary: #D2381F;
+    --sidebar-primary-foreground: #FBF6EA;
+    --sidebar-accent: #FBF6EA;
+    --sidebar-accent-foreground: #1B1A2E;
+    --sidebar-border: #CFC6B0;
+    --sidebar-ring: #D2381F;
+  }
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  html { @apply font-sans; }
+}
+
+/* Tagaza motion */
+@keyframes tz-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+@keyframes tz-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+@keyframes tz-pop { 0% { opacity: 0; transform: scale(.6) } 70% { transform: scale(1.08) } 100% { opacity: 1; transform: scale(1) } }
+@keyframes tz-draw { from { stroke-dashoffset: var(--len, 200) } to { stroke-dashoffset: 0 } }
+@keyframes tz-swap { 0% { opacity: 0; transform: translateY(18px) } 3%,29% { opacity: 1; transform: none } 33%,100% { opacity: 0; transform: translateY(-18px) } }
+@keyframes tz-blink { 50% { opacity: 0 } }
+@keyframes tz-coin { 0% { transform: translateY(-30px); opacity: 0 } 60% { transform: translateY(4px); opacity: 1 } 100% { transform: translateY(0); opacity: 1 } }
+.tz-float { animation: tz-float 5s ease-in-out infinite }
+.tz-rise { opacity: 0; animation: tz-rise .6s cubic-bezier(.2,.7,.2,1) forwards }
+.tz-pop { opacity: 0; transform-origin: center; transform-box: fill-box; animation: tz-pop .5s cubic-bezier(.2,.9,.3,1.2) forwards }
+.tz-draw { stroke-dasharray: var(--len, 200); animation: tz-draw 1.1s ease-out forwards }
+.tz-coin { opacity: 0; animation: tz-coin .6s ease-out forwards }
+@media (prefers-reduced-motion: reduce) { .tz-float,.tz-rise,.tz-pop,.tz-draw,.tz-coin { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 } }
