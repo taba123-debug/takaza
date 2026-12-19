@@ -26,7 +26,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col pb-16 md:pb-0">
       <header className="border-b-[1.5px] border-ink bg-cream">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4">
-          <Link href="/desk" className="py-3"><Logo /></Link>
+          <Link href="/" aria-label="Tagaza home" className="py-3"><Logo /></Link>
           <AppNav pending={pending} variant="top" />
           <div className="flex items-center gap-3">
             <div className="hidden text-right text-xs leading-tight text-ink-soft sm:block">
