@@ -47,7 +47,7 @@ export default function DeskPage() {
         <StatTile label="Drafts waiting" value={String(pending.length)} hint="Need your approval" />
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section>
           <h2 className="text-lg font-bold">Needs you today</h2>
           <p className="mb-3 text-sm text-ink-soft">The agent drafted these.</p>
