@@ -20,18 +20,28 @@ const FLIP_MS = 900;
 /** A small notepad that turns its own pages, from the paper khata to the app that replaces it. Pauses on hover or focus. */
 export function KhataPad() {
   const [index, setIndex] = useState(0);
+  const [flipping, setFlipping] = useState(false);
   const [paused, setPaused] = useState(false);
   const reduced = useReducedMotion();
   const n = labels.length;
 
   useEffect(() => {
     if (reduced || paused) return;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % n), seconds[index] * 1000);
+    const t = setTimeout(() => { setIndex((i) => (i + 1) % n); setFlipping(true); }, seconds[index] * 1000);
     return () => clearTimeout(t);
   }, [index, paused, reduced, n]);
 
+  // Once the turned page has landed, it drops to the back of the stack, ready for the next lap.
+  useEffect(() => {
+    if (!flipping) return;
+    const t = setTimeout(() => setFlipping(false), FLIP_MS + 60);
+    return () => clearTimeout(t);
+  }, [flipping, index]);
+
   const dirOf = (i: number): "side" | "top" => (FLIP === "alternate" ? (i % 2 === 0 ? "side" : "top") : FLIP);
-  const stateOf = (i: number): PageState => (i < index ? "past" : i === index ? "current" : "ahead");
+  const prev = (index - 1 + n) % n;
+  const distOf = (i: number) => (i - index + n) % n; // 0 = showing, 1 = next, ... n-1 = just turned
+  const stateOf = (i: number): PageState => (i === index ? "current" : flipping && i === prev ? "past" : "ahead");
 
   const pages = [
     (s: PageState) => <KhataPage state={s} />,
@@ -70,6 +80,7 @@ export function KhataPad() {
           const flipped = s === "past";
           const current = s === "current";
           const dir = dirOf(i);
+          const turning = flipped;
           return (
             <div
               key={i}
@@ -78,16 +89,16 @@ export function KhataPad() {
               aria-label={`Page ${i + 1} of ${n}: ${labels[i]}`}
               className="absolute bottom-1.5 left-4 right-1.5 top-4 overflow-hidden rounded-r-lg rounded-bl-md bg-card [backface-visibility:hidden]"
               style={{
-                zIndex: n - i,
+                zIndex: turning ? n + 1 : n - distOf(i),
                 transformOrigin: dir === "side" ? "left center" : "center top",
                 transform: flipped ? (dir === "side" ? "rotateY(-180deg)" : "rotateX(-180deg)") : "none",
-                transition: reduced ? "none" : `transform ${flipped ? FLIP_MS : 700}ms cubic-bezier(.55,0,.25,1) ${flipped ? 0 : (n - 1 - i) * 80}ms`,
+                transition: reduced || !flipped ? "none" : `transform ${FLIP_MS}ms cubic-bezier(.55,0,.25,1)`,
                 visibility: reduced && !current ? "hidden" : undefined,
               }}
             >
               <div className="h-full pt-4">{render(s)}</div>
-              {current && !reduced && index > 0 && (
-                <div key={index} aria-hidden className={`lp-shade pointer-events-none absolute inset-0 ${dirOf(i - 1) === "side" ? "" : "lp-shade-top"}`} />
+              {current && !reduced && flipping && (
+                <div key={index} aria-hidden className={`lp-shade pointer-events-none absolute inset-0 ${dirOf(prev) === "side" ? "" : "lp-shade-top"}`} />
               )}
               <div aria-hidden className={dir === "side" ? "pointer-events-none absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-ink/15 to-transparent" : "pointer-events-none absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-ink/15 to-transparent"} />
             </div>
