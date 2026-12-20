@@ -6,8 +6,8 @@ import { useLedger } from "@/store/ledger";
 import { cn } from "@/lib/utils";
 
 const plans = [
-  { name: "Free", price: "Rs 0", perks: ["Up to 10 people", "Agent drafts + WhatsApp links", "Quick-add"], current: true },
-  { name: "Pro", price: "Rs 999 / month", perks: ["Unlimited people", "Email sending", "Reply tracking + promise bookings", "Priority support"], current: false },
+  { name: "Free", price: "Rs 0", perks: ["Up to 10 people", "AI-written reminders + WhatsApp links", "Reply reading + promise tracking", "Quick-add and daily agent run"], current: true },
+  { name: "Pro", price: "Rs 999 / month", perks: ["Unlimited people", "Email sending", "Recovery analytics", "Priority support"], current: false },
 ];
 
 export default function PlansPage() {
