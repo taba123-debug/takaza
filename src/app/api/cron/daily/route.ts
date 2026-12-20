@@ -15,8 +15,9 @@ export async function GET(req: Request) {
   if (req.headers.get("authorization") !== `Bearer ${secret}`) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const db = createAdminClient();
-  const { data: workspaces, error } = await db.from("workspaces").select("id,name,business_type").limit(500);
-  if (error) return Response.json({ error: error.message }, { status: 500 });
+  // Real shops only. Demo and test workspaces (is_demo, set by the database from the signup email) never get daily drafts.
+  const { data: workspaces, error } = await db.from("workspaces").select("id,name,business_type").eq("is_demo", false).limit(500);
+  if (error) return Response.json({ error: error.message.includes("is_demo") ? "Run supabase/migrations/003_demo_flag.sql first." : error.message }, { status: 500 });
 
   let drafted = 0, aiUsed = 0;
   for (const ws of workspaces ?? []) {
