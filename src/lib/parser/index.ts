@@ -5,14 +5,14 @@ const WORD_NUM: Record<string, number> = { sau: 100, hazar: 1000, hazaar: 1000, 
 const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const HONORIFICS = new Set(["bhai", "baji", "sahab", "sahib", "bibi", "ji", "uncle", "aunty", "sir", "madam"]);
 
-function parseAmount(text: string): number | null {
+export function parseAmount(text: string): number | null {
   const m = text.toLowerCase().match(/(\d[\d,]*(?:\.\d+)?)\s*(k|hazar|hazaar|sau|lakh|lac)?/);
   if (!m) return null;
   const n = parseFloat(m[1].replace(/,/g, ""));
   return m[2] ? n * WORD_NUM[m[2]] : n;
 }
 
-function parseDue(text: string): string | null {
+export function parseDue(text: string): string | null {
   const t = text.toLowerCase();
   const now = new Date();
   if (/\b(aaj|today)\b/.test(t)) return format(now, "yyyy-MM-dd");

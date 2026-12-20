@@ -48,6 +48,25 @@ export interface AgentAction {
   headline: string;
   reasoning: { step: string; detail: string }[];
   status: ActionStatus;
+  /** "ai" when a language model wrote the draft, "rules" for the built-in template. */
+  source?: "rules" | "ai";
+}
+
+/** A customer's promise to pay. The agent holds off until checkOn. */
+export interface PromiseNote {
+  id: string;
+  personId: string;
+  promisedFor: string; // yyyy-mm-dd the customer said they would pay
+  checkOn: string; // yyyy-mm-dd the agent looks again
+}
+
+export interface ReplyReading {
+  intent: Reply["intent"];
+  summary: string;
+  promiseDate: string | null;
+  disputedAmount: number | null;
+  paidAmount: number | null;
+  source: "ai" | "rules";
 }
 
 export interface Reply {

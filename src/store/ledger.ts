@@ -1,15 +1,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { create } from "zustand";
-import { addDays, format, parseISO } from "date-fns";
+import { addDays, format } from "date-fns";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
+import { actionRow, toAction, toActivity, toEntry, toPayment, toPerson, toPromise, toReply } from "@/lib/mappers";
+import { polishInputFor } from "@/lib/ai/inputs";
 import { activity as seedActivity, agentActions as seedActions, entries as seedEntries, payments as seedPayments, people as seedPeople, replies as seedReplies } from "@/mocks/data";
 import { buildDrafts } from "@/lib/agent";
 import { lateDays, outstanding } from "@/lib/derive";
 import { normalizePhone } from "@/lib/channels/whatsapp";
 import { rs } from "@/lib/money";
-import type { ActivityItem, AgentAction, AgentMode, BusinessType, Channel, Entry, ParsedEntry, Payment, Person, Reply, Workspace } from "@/types";
+import type { ActivityItem, AgentAction, AgentMode, BusinessType, Channel, Entry, ParsedEntry, Payment, Person, PromiseNote, Reply, ReplyReading, Workspace } from "@/types";
 
 /**
  * Client cache of the signed-in shop's data, kept in sync with Supabase.
@@ -19,7 +21,6 @@ import type { ActivityItem, AgentAction, AgentMode, BusinessType, Channel, Entry
  */
 const uid = () => crypto.randomUUID();
 const ymd = (d = new Date()) => format(d, "yyyy-MM-dd");
-const day = (ts: string) => format(parseISO(ts), "yyyy-MM-dd");
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z ]/g, "").trim();
 const db = () => createClient();
 
@@ -27,14 +28,7 @@ type Result = { ok: true; message: string } | { ok: false; error: string };
 type Saved = PromiseLike<{ error: { message: string; code?: string } | null }>;
 
 const EMPTY_WS: Workspace = { name: "", businessType: "shop", agentMode: "ask_all", plan: "free", personLimit: 10 };
-const empty = () => ({ workspaceId: null as string | null, loadedFor: null as string | null, workspace: EMPTY_WS, people: [] as Person[], entries: [] as Entry[], payments: [] as Payment[], actions: [] as AgentAction[], replies: [] as Reply[], activity: [] as ActivityItem[] });
-
-const toPerson = (r: any): Person => ({ id: r.id, name: r.name, phone: r.phone ?? undefined, email: r.email ?? undefined, note: r.note ?? undefined });
-const toEntry = (r: any): Entry => ({ id: r.id, personId: r.person_id, amount: Number(r.amount), direction: r.direction, dueDate: r.due_date, createdAt: day(r.created_at), status: r.status, disputedAmount: Number(r.disputed_amount) || undefined, note: r.note ?? undefined });
-const toPayment = (r: any): Payment => ({ id: r.id, entryId: r.entry_id, personId: r.person_id, amount: Number(r.amount), paidAt: r.paid_at, method: r.method });
-const toAction = (r: any): AgentAction => ({ id: r.id, personId: r.person_id, tone: r.tone, channel: r.channel, draft: r.draft, amount: Number(r.amount), daysLate: r.days_late, headline: r.headline, reasoning: r.reasoning, status: r.status });
-const toReply = (r: any): Reply => ({ id: r.id, personId: r.person_id, text: r.text, receivedAt: day(r.received_at), intent: r.intent, summary: r.summary });
-const toActivity = (r: any): ActivityItem => ({ id: r.id, at: day(r.at), kind: r.kind, text: r.text, personId: r.person_id ?? undefined, detail: r.detail ?? undefined, amount: r.amount == null ? undefined : Number(r.amount), chain: r.chain?.length ? r.chain : undefined });
+const empty = () => ({ workspaceId: null as string | null, loadedFor: null as string | null, workspace: EMPTY_WS, people: [] as Person[], entries: [] as Entry[], payments: [] as Payment[], actions: [] as AgentAction[], replies: [] as Reply[], activity: [] as ActivityItem[], promises: [] as PromiseNote[], polishing: [] as string[] });
 
 interface LedgerState {
   hydrated: boolean;
@@ -48,6 +42,8 @@ interface LedgerState {
   actions: AgentAction[];
   replies: Reply[];
   activity: ActivityItem[];
+  promises: PromiseNote[];
+  polishing: string[];
   load: (userId: string, email: string) => Promise<void>;
   clear: () => void;
   signOut: () => void;
@@ -57,6 +53,9 @@ interface LedgerState {
   recordPayment: (personId: string, amount: number, method: Payment["method"]) => Result;
   addFromParsed: (p: ParsedEntry) => Result;
   runAgent: () => number;
+  polishActions: (ids: string[]) => Promise<void>;
+  interpretReply: (personId: string, text: string) => Promise<ReplyReading | null>;
+  applyReply: (personId: string, text: string, r: ReplyReading) => string;
   approveAction: (id: string, channel: Channel, text: string) => void;
   skipAction: (id: string) => void;
   setAgentMode: (m: AgentMode) => void;
@@ -96,7 +95,7 @@ export const useLedger = create<LedgerState>()((set, get) => {
     load: async (userId, email) => {
       set({ user: { email }, hydrated: false });
       const supabase = db();
-      const [ws, pe, en, pa, ac, re, av] = await Promise.all([
+      const [ws, pe, en, pa, ac, re, av, pr] = await Promise.all([
         supabase.from("workspaces").select("*").limit(1).maybeSingle(),
         supabase.from("people").select("*").order("created_at"),
         supabase.from("entries").select("*").order("created_at"),
@@ -104,14 +103,15 @@ export const useLedger = create<LedgerState>()((set, get) => {
         supabase.from("agent_actions").select("*").order("created_at", { ascending: false }),
         supabase.from("replies").select("*").order("received_at", { ascending: false }),
         supabase.from("activity").select("*").order("at", { ascending: false }),
+        supabase.from("promises").select("*"),
       ]);
-      const err = [ws, pe, en, pa, ac, re, av].find((r) => r.error)?.error;
+      const err = [ws, pe, en, pa, ac, re, av, pr].find((r) => r.error)?.error;
       if (err || !ws.data) { toast.error(err ? `Couldn't load your data: ${err.message}` : "No workspace found for this account."); set({ hydrated: true }); return; }
       set({
         hydrated: true, loadedFor: userId, workspaceId: ws.data.id,
         workspace: { name: ws.data.name, businessType: ws.data.business_type, agentMode: ws.data.agent_mode, plan: ws.data.plan, personLimit: ws.data.person_limit },
         people: (pe.data ?? []).map(toPerson), entries: (en.data ?? []).map(toEntry), payments: (pa.data ?? []).map(toPayment),
-        actions: (ac.data ?? []).map(toAction), replies: (re.data ?? []).map(toReply), activity: (av.data ?? []).map(toActivity),
+        actions: (ac.data ?? []).map(toAction), replies: (re.data ?? []).map(toReply), activity: (av.data ?? []).map(toActivity), promises: (pr.data ?? []).map(toPromise), polishing: [],
       });
     },
     clear: () => set({ ...empty(), user: null, hydrated: true }),
@@ -184,15 +184,93 @@ export const useLedger = create<LedgerState>()((set, get) => {
 
     runAgent: () => {
       const s = get();
-      const created = buildDrafts({ people: s.people, entries: s.entries, payments: s.payments, actions: s.actions, newId: uid });
+      const created = buildDrafts({ people: s.people, entries: s.entries, payments: s.payments, actions: s.actions, activity: s.activity, promises: s.promises, newId: uid });
       if (!created.length) return 0;
       set({ actions: [...created, ...s.actions] });
       for (const a of created) {
         // The unique "one pending draft per person" index makes a repeat run harmless: 23505 is ignored.
-        save(() => db().from("agent_actions").insert({ id: a.id, workspace_id: s.workspaceId, person_id: a.personId, tone: a.tone, channel: a.channel, draft: a.draft, amount: a.amount, days_late: a.daysLate, headline: a.headline, reasoning: a.reasoning, status: a.status }), reload, ["23505"]);
+        save(() => db().from("agent_actions").insert(actionRow(s.workspaceId!, a)), reload, ["23505"]);
         record(log("draft", `Drafted a ${a.tone} reminder for ${s.people.find((p) => p.id === a.personId)?.name}`, { personId: a.personId, chain: ["Drafted"] }));
       }
+      void get().polishActions(created.map((a) => a.id)); // upgrade the template text with AI in the background
       return created.length;
+    },
+
+    // Asks the server to rewrite template drafts as natural Roman Urdu. Any failure keeps the template.
+    polishActions: async (ids) => {
+      const s = get();
+      const items = ids.map((id) => s.actions.find((a) => a.id === id)).filter((a): a is AgentAction => !!a && a.status === "pending" && a.source !== "ai").slice(0, 8).flatMap((a) => {
+        const person = s.people.find((p) => p.id === a.personId);
+        if (!person) return [];
+        const i = polishInputFor(a, { person, business: s.workspace.name || "our shop", businessType: s.workspace.businessType, entries: s.entries, payments: s.payments, activity: s.activity, promises: s.promises });
+        return [{ actionId: a.id, ...i, name: i.name }];
+      });
+      if (!items.length) return;
+      set({ polishing: [...s.polishing, ...items.map((i) => i.actionId)] });
+      const done = (list: string[]) => set({ polishing: get().polishing.filter((x) => !list.includes(x)) });
+      try {
+        const res = await fetch("/api/agent/draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: items.map(({ actionId, name, business, businessType, amount, daysLate, remindersSent, lastReminderDaysAgo, promiseMissed, partlyDisputed, chosenTone }) => ({ actionId, name, business, businessType, amount, daysLate, remindersSent, lastReminderDaysAgo, promiseMissed, partlyDisputed, chosenTone })) }) });
+        const json = await res.json();
+        for (const [id, drafts] of Object.entries(json.results ?? {}) as [string, AgentAction["draft"] | null][]) {
+          if (!drafts) continue;
+          const cur = get().actions.find((a) => a.id === id);
+          if (!cur || cur.status !== "pending") continue;
+          const reasoning = [...cur.reasoning, { step: "Wrote the message", detail: "Drafted in natural Roman Urdu by AI. The amount and tone were checked before showing it." }];
+          set({ actions: get().actions.map((a) => (a.id === id ? { ...a, draft: drafts, source: "ai", reasoning } : a)) });
+          save(() => db().from("agent_actions").update({ draft: drafts, source: "ai", reasoning }).eq("id", id), reload);
+        }
+      } catch { /* network error: templates stay */ }
+      done(items.map((i) => i.actionId));
+    },
+
+    // Step 1 of "log a reply": the server reads it and returns an interpretation. Nothing is written yet.
+    interpretReply: async (personId, text) => {
+      const s = get();
+      const person = s.people.find((p) => p.id === personId);
+      if (!person) return null;
+      const owed = s.entries.filter((e) => e.personId === personId).reduce((t, e) => t + outstanding(e, s.payments), 0);
+      try {
+        const res = await fetch("/api/agent/reply", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, customer: person.name, owed }) });
+        if (!res.ok) return null;
+        return ((await res.json()).reading as ReplyReading) ?? null;
+      } catch { return null; }
+    },
+
+    // Step 2, after the owner confirms: save the reply and let it change what the agent does next.
+    applyReply: (personId, text, r) => {
+      const s = get();
+      const person = s.people.find((p) => p.id === personId);
+      if (!person || !s.workspaceId) return "";
+      const reply: Reply = { id: uid(), personId, text, receivedAt: ymd(), intent: r.intent, summary: r.summary };
+      set({ replies: [reply, ...s.replies] });
+      save(() => db().from("replies").insert({ id: reply.id, workspace_id: s.workspaceId, person_id: personId, text, intent: r.intent, summary: r.summary }), reload);
+      const notes: string[] = [];
+
+      // Any pending reminder is now out of date: the customer has answered.
+      const stale = s.actions.filter((a) => a.personId === personId && a.status === "pending" && (r.intent === "promise" || r.intent === "dispute" || r.intent === "paid"));
+      if (stale.length) {
+        set({ actions: get().actions.map((a) => (stale.some((x) => x.id === a.id) ? { ...a, status: "dismissed" } : a)) });
+        for (const a of stale) save(() => db().from("agent_actions").update({ status: "dismissed" }).eq("id", a.id), reload);
+        notes.push("held back the pending reminder");
+      }
+      if (r.intent === "promise" && r.promiseDate) {
+        const pr: PromiseNote = { id: uid(), personId, promisedFor: r.promiseDate, checkOn: format(addDays(new Date(r.promiseDate), 1), "yyyy-MM-dd") };
+        set({ promises: [...get().promises, pr] });
+        save(() => db().from("promises").insert({ id: pr.id, workspace_id: s.workspaceId, person_id: personId, promised_for: pr.promisedFor, check_on: pr.checkOn }), reload);
+        notes.push(`booked a check for ${pr.checkOn}`);
+      }
+      if (r.intent === "dispute" && r.disputedAmount) {
+        const open = s.entries.filter((e) => e.personId === personId && outstanding(e, s.payments) > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+        if (open) {
+          const amt = Math.min(r.disputedAmount, outstanding(open, s.payments));
+          set({ entries: get().entries.map((e) => (e.id === open.id ? { ...e, disputedAmount: amt, status: "disputed" } : e)) });
+          save(() => db().from("entries").update({ disputed_amount: amt, status: "disputed" }).eq("id", open.id), reload);
+          notes.push(`marked ${rs(amt)} as disputed, so reminders skip it`);
+        }
+      }
+      const kindText = { promise: "promised to pay", dispute: "disputed an amount", paid: "says they paid", other: "replied" }[r.intent];
+      record(log("reply", `${person.name} ${kindText}`, { personId, detail: `\u201c${text}\u201d. ${r.summary}`, chain: ["Drafted", "Sent", "Replied"] }));
+      return notes.length ? `Saved. The agent ${notes.join(" and ")}.` : "Saved.";
     },
 
     approveAction: (id, channel, text) => {
