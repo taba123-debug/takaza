@@ -14,7 +14,7 @@ export default function Page() {
   const [mode, setMode] = useState<AgentMode>("auto_polite");
   return (
     <>
-      <p className="font-mono text-sm text-vermilion-deep">Step 2 of 2</p>
+      <p className="font-mono text-sm text-vermilion-deep">Step 3 of 3</p>
       <h1 className="mt-1 text-3xl font-extrabold tracking-tight">How free should the agent be?</h1>
       <ul className="mt-6 space-y-3" role="radiogroup" aria-label="Agent mode">
         {modes.map(([k, t, d]) => (

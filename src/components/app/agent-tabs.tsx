@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
 import { toast } from "sonner";
+import { explainEmptyRun } from "@/lib/agent";
 import { useLedger } from "@/store/ledger";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,11 +20,11 @@ export function AgentTabs() {
 
   function run() {
     setRunning(true);
-    // TODO(backend): POST /api/agent/run (same logic as the daily cron)
     setTimeout(() => {
       const n = runAgent();
       setRunning(false);
-      toast.success(n ? `Agent drafted ${n} new reminder${n === 1 ? "" : "s"}.` : "Checked everyone. Nothing new to chase.");
+      if (n) toast.success(`Agent drafted ${n} new reminder${n === 1 ? "" : "s"}. Review them under "Needs your OK".`);
+      else toast.info(explainEmptyRun(useLedger.getState()), { duration: 8000 });
     }, 1100);
   }
 
@@ -39,7 +40,7 @@ export function AgentTabs() {
       </div>
 
       <TabsContent value="approve" className="mt-4 space-y-4">
-        {pending.length === 0 && <p className="border-[1.5px] border-dashed border-ink p-8 text-center text-ink-soft">Nothing needs you right now.</p>}
+        {pending.length === 0 && <div className="border-[1.5px] border-dashed border-ink p-8 text-center"><p className="font-semibold">Nothing needs you right now.</p><p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">The agent drafts a reminder for anyone who is overdue or due within 3 days. Add an udhaar with a due date, then press &ldquo;Run agent now&rdquo;. You approve every message before it is sent.</p></div>}
         {pending.map((a) => <ApprovalCard key={a.id} action={a} person={who(a.personId)} />)}
       </TabsContent>
 

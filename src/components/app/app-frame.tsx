@@ -7,6 +7,7 @@ import { Logo } from "@/components/app/logo";
 import { AppNav } from "@/components/app/app-nav";
 import { QuickAddBar } from "@/components/app/quick-add-bar";
 import { Button } from "@/components/ui/button";
+import { logout } from "@/lib/auth";
 import { useLedger } from "@/store/ledger";
 
 export function AppFrame({ children }: { children: React.ReactNode }) {
@@ -16,7 +17,6 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
   const user = useLedger((s) => s.user);
   const ws = useLedger((s) => s.workspace);
   const pending = useLedger((s) => s.actions.filter((a) => a.status === "pending").length);
-  const signOut = useLedger((s) => s.signOut);
 
   useEffect(() => { if (hydrated && !user) router.replace(`/login?next=${encodeURIComponent(path)}`); }, [hydrated, user, router, path]);
 
@@ -33,7 +33,7 @@ export function AppFrame({ children }: { children: React.ReactNode }) {
               <div className="font-semibold text-ink">{ws.name}</div>
               <div>{user.email}</div>
             </div>
-            <Button variant="ghost" size="icon" aria-label="Log out" onClick={() => { signOut(); router.push("/"); }}><LogOut className="size-4" /></Button>
+            <Button variant="outline" size="sm" onClick={() => void logout()} className="gap-1.5 border-[1.5px] border-ink"><LogOut className="size-4" aria-hidden /><span className="hidden sm:inline">Log out</span><span className="sr-only sm:hidden">Log out</span></Button>
           </div>
         </div>
       </header>
