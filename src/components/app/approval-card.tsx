@@ -12,7 +12,7 @@ import { useLedger } from "@/store/ledger";
 import { AvatarChip } from "@/components/app/avatar-chip";
 import type { AgentAction, Person, Tone } from "@/types";
 
-export function ApprovalCard({ action, person }: { action: AgentAction; person: Person }) {
+export function ApprovalCard({ action, person, ready = false, polishing = false }: { action: AgentAction; person: Person; ready?: boolean; polishing?: boolean }) {
   const [tone, setTone] = useState<Tone>(action.tone);
   const [texts, setTexts] = useState(action.draft);
   const approve = useLedger((st) => st.approveAction);
@@ -31,7 +31,10 @@ export function ApprovalCard({ action, person }: { action: AgentAction; person: 
     <article className="border-[1.5px] border-ink bg-card p-4">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <div className="flex items-center gap-3"><AvatarChip name={person.name} /><h3 className="text-lg font-bold">{person.name}</h3></div>
+          <div className="flex flex-wrap items-center gap-3"><AvatarChip name={person.name} /><h3 className="text-lg font-bold">{person.name}</h3>
+            <span className={`rounded-sm border px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide ${ready ? "border-ok text-ok" : "border-vermilion text-vermilion-deep"}`}>{ready ? "Ready to send" : "Review first"}</span>
+            <span className="rounded-sm border border-rule px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wide text-ink-soft">{polishing ? "AI is writing…" : action.source === "ai" ? "AI-written" : "Template"}</span>
+          </div>
           <p className="text-sm text-ink-soft">{action.daysLate ? `${action.daysLate} days late. ` : ""}{action.headline}</p>
         </div>
         <div className="font-mono text-xl font-semibold">{rs(action.amount)}</div>
