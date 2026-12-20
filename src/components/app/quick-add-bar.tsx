@@ -9,7 +9,7 @@ import { rs } from "@/lib/money";
 import { useLedger } from "@/store/ledger";
 import type { ParsedEntry } from "@/types";
 
-const examples = ["Ali ko 500 udhaar, Friday tak", "Hamza fees 3000 mil gayi", "Tariq ne 300 de diye"];
+const examples = ["Ali ko 500 udhaar, kal tak", "Hamza fees 3000 mil gayi", "Tariq ne 300 de diye"];
 
 type State = { s: "idle" } | { s: "confirm"; entry: ParsedEntry } | { s: "saved"; entry: ParsedEntry } | { s: "more"; reason: string };
 
@@ -44,7 +44,6 @@ export function QuickAddBar() {
   }
   const addFromParsed = useLedger((st) => st.addFromParsed);
   function save(entry: ParsedEntry) {
-    // TODO(backend): POST /api/entries
     const r = addFromParsed(entry);
     if (!r.ok) { toast.error(r.error); setState({ s: "more", reason: r.error }); return; }
     setState({ s: "saved", entry });
